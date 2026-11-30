@@ -310,6 +310,12 @@ function migrate(PDO $pdo): void
             // Upload door key for the "post to my site" skill (only its hash is stored)
             $pdo->exec("INSERT OR IGNORE INTO settings (key, value) VALUES ('api_key_hash', '11b4b437192ad6c3167d76443ec104c8ef9cd14f98c98b220911d9656a6d4307')");
         },
+        21 => function (PDO $pdo): void {
+            // Made-to-measure files: the visitor picks their sheet thickness / bit / width, the download matches
+            $pdo->exec("ALTER TABLE files ADD COLUMN variants TEXT NOT NULL DEFAULT ''");
+            $pdo->exec("ALTER TABLE downloads ADD COLUMN variant TEXT NOT NULL DEFAULT ''");
+            $pdo->exec("UPDATE files SET variants = 'dry-rack' WHERE slug = 'single-sheet-modular-dry-rack'");
+        },
     ];
     foreach ($migrations as $v => $fn) {
         if ($v > $version) {

@@ -43,6 +43,14 @@ $embed = $file['video_url'] ? youtube_embed_url($file['video_url']) : null;
         <form method="post" action="/files/<?= e($file['slug']) ?>/get#get" class="get-form">
           <?= csrf_field() ?>
           <?php if (!empty($formError)): ?><p class="error"><?= e($formError) ?></p><?php endif; ?>
+          <?php if ($vset = variant_set((string) ($file['variants'] ?? ''))): $vp = variant_pick($vset, $_POST ?: $_GET); ?>
+          <div class="fit-pick">
+            <?php foreach (['t' => 'Plywood', 'b' => 'Profile bit', 'w' => 'Tree spacing'] as $g => $glabel): ?>
+              <label><?= $glabel ?> <select name="<?= $g ?>"><?php foreach ($vset['options'][$g] as $o): ?><option value="<?= e($o['value']) ?>"<?= $o['value'] === $vp[$g] ? ' selected' : '' ?>><?= e($o['label']) ?></option><?php endforeach; ?></select></label>
+            <?php endforeach; ?>
+            <p class="fine">Measure your sheet. The slots and notches are cut to fit it.</p>
+          </div>
+          <?php endif; ?>
           <label for="email"><?= $mw ? 'No account? Email me the free download' : 'Email me the free download' ?></label>
           <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" value="<?= e($email ?? '') ?>">
           <label class="check"><input type="checkbox" name="watch" value="1" checked> Email me if this file gets updated</label>

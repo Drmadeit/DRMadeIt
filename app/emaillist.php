@@ -132,10 +132,11 @@ function unsub_route(string $path, string $method): bool
 }
 
 /** The download email (also used by the test page). */
-function download_email(array $file, string $link, string $key, bool $watching): array
+function download_email(array $file, string $link, string $key, bool $watching, string $size = ''): array
 {
     $site = setting('site_name', 'D.R. Made It');
     $body = "Here's your free file: {$file['title']}\n\n"
+        . ($size !== '' ? "Made for: $size\n\n" : '')
         . "Download: $link\n\n"
         . 'This link works ' . LINK_USES . ' times and expires in ' . LINK_HOURS . " hours.\n\n"
         . 'License: ' . license_text($file['license']) . "\n\n"

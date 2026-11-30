@@ -53,6 +53,14 @@ ul.specs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .sheet path:hover{fill:var(--acc)}
 .parts{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin-top:10px}
 .parts b{font-weight:600}
+.fit{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;background:var(--card);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.fit[hidden]{display:none}
+.fit-in{flex:1 1 240px;display:flex;flex-direction:column;gap:2px}.fit-in span{font-size:13px;color:var(--mute)}
+.fit label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;flex:1 1 150px}
+.fit select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.fit .dl{flex:0 0 auto}
+.cuts{font-size:14px;color:var(--mute);margin:0}.cuts b{color:var(--ink)}
+.warn{font-size:14px;border-left:4px solid var(--acc);padding:6px 10px;margin:0}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
 .notes div{background:var(--card);border-radius:14px;padding:18px}
 .notes ul{margin:8px 0 0;padding-left:18px}.notes li{margin:4px 0}
@@ -64,9 +72,16 @@ ul.specs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 <header class="band"><div class="wrap">
   <div><h1>Single Sheet Modular Dry Rack</h1>
   <p>One 4×8 sheet of 3/4" plywood, two rolling racks for doors, drawer fronts and panels. Pick a setup, spin it, explode it, and check the nest it comes from.</p></div>
-  <a class="dl" href="../">Get the free DXF</a>
+  <a class="dl" href="../" id="topGet">Get the free DXF</a>
 </div></header>
 <section class="band" style="padding-top:0"><div class="wrap">
+  <div class="fit" id="fit" hidden>
+    <div class="fit-in"><b>Made for your sheet</b><span>Measure your plywood with calipers; the slots, notches and nest are cut to fit it.</span></div>
+    <label>Plywood <select id="selT"></select></label>
+    <label>Profile bit <select id="selB"></select></label>
+    <label>Tree spacing <select id="selW"></select></label>
+    <a class="dl" id="getFit" href="../#get">Get this DXF</a>
+  </div>
   <nav class="chips" id="chips" aria-label="Setups"></nav>
   <div class="main">
     <div class="stage"><div class="view" id="view"><div class="hint">Drag to orbit · scroll or pinch to zoom</div><div class="msg" id="msg">Loading the model…</div></div>
@@ -109,7 +124,7 @@ const SETUPS=[
   specs:['Two sheets of plywood','Links on the sides, ties across the back','Breaks back down into four single racks']}];
 const DOWNLOAD='https://drmadeit.com/files/single-sheet-modular-dry-rack';
 const view=document.getElementById('view'),msg=document.getElementById('msg');
-let key='single',DATA=null;
+let key='single',DATA=null,VAR=null,FIT=null,MODELS={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=()=>SETUPS.find(s=>s.key===key);
 
@@ -118,14 +133,21 @@ function info(){
   const s=get(),sheets=Math.ceil(s.mods/2),n=DATA?DATA.configs[key].filter(p=>p.kind==='ply').length:'–';
   document.getElementById('info').innerHTML=`<h2>${esc(s.name)}</h2><p>${esc(s.blurb)}</p>
    <div class="big"><div><b class="acc">${sheets}</b><span>sheet${sheets>1?'s':''} of 3/4" ply</span></div><div><b>${s.mods*20}</b><span>drying levels</span></div><div><b>${n}</b><span>parts in this setup</span></div></div>
-   <ul class="specs">${s.specs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+   <ul class="specs">${s.specs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${cutsHtml()}`;
+}
+const lab=(g,v)=>((VAR&&VAR.options[g].find(o=>o.value===v))||{label:v}).label;
+function cutsHtml(){
+  if(!VAR||!FIT)return '';const it=VAR.items[FIT.key];if(!it)return '';
+  return `<p class="cuts">For <b>${esc(lab('t',it.t))}</b> ply and a <b>${esc(lab('b',it.b))}</b> bit: slots <b>${it.W.toFixed(3)}"</b> wide, half-laps <b>${it.LAP.toFixed(4)}"</b> deep, rail tree slots <b>${it.TS.toFixed(3)}"</b> from the top.</p>`
+   +(it.warnings||[]).map(w=>`<p class="warn">${esc(w)}</p>`).join('');
 }
 function sheet(){
   if(!DATA)return;const n=DATA.nest,W=n.w,L=n.l,ps=n.sheets[0];
   const path=p=>[p.outer,...p.holes].map(r=>'M'+r.map(([x,y])=>`${y.toFixed(2)},${(W-x).toFixed(2)}`).join('L')+'Z').join('');
   const body=ps.map(p=>`<path d="${path(p)}" fill-rule="evenodd" fill="#e3c99c" stroke="#9b7a45" stroke-width=".18"><title>${esc(p.name)}</title></path>`).join('');
   const cnt=Object.entries(DATA.counts).map(([k,v])=>`<span><b>${v}×</b> ${esc(k)}</span>`).join('');
-  document.getElementById('sheet').innerHTML=`<div class="cap"><span>One sheet makes two complete racks</span><span>${ps.length} parts · ${n.util}% of the sheet used</span></div>
+  const forWhat=VAR&&FIT?` · cut for ${esc(lab('t',FIT.t))} ply, ${esc(lab('b',FIT.b))} bit`:'';
+  document.getElementById('sheet').innerHTML=`<div class="cap"><span>One sheet makes two complete racks${forWhat}</span><span>${ps.length} parts · ${n.util}% of the sheet used</span></div>
    <svg viewBox="-1 -1 ${L+2} ${W+2}" role="img" aria-label="Nest of all parts for two racks on one sheet"><rect x="0" y="0" width="${L}" height="${W}" style="fill:#3a3a3a" fill-opacity=".9" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="1 .8" stroke-width=".2"/>${body}</svg>
    <div class="parts">${cnt}</div>`;
 }
@@ -186,7 +208,29 @@ window.addEventListener('hashchange',fromHash);
 {const h=location.hash.slice(1);if(SETUPS.some(s=>s.key===h))key=h}
 chips();info();
 try{init3d()}catch(e){msg.textContent='3D view needs WebGL. The cut sheet below still shows every part.'}
-fetch('rack_data.json').then(r=>r.json()).then(d=>{DATA=d;if(renderer)msg.remove();info();sheet();build()})
+// Made-to-measure: variants.json lists every thickness / bit / width the files were generated for.
+const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+const qs=new URLSearchParams(location.search);
+async function loadFit(){
+  const k='t'+FIT.t.replace('/','-')+'_b'+FIT.b.replace('/','-')+'_w'+FIT.w;FIT.key=k;
+  const [m,n]=await Promise.all([MODELS[FIT.w]||getJ('model-'+FIT.w+'.json'),getJ('nest-'+k+'.json')]);
+  MODELS[FIT.w]=m;const first=!DATA;DATA={configs:m.configs,counts:m.counts,nest:n};
+  const href='../?'+new URLSearchParams({t:FIT.t,b:FIT.b,w:FIT.w})+'#get';
+  document.getElementById('getFit').href=href;document.getElementById('topGet').href=href;
+  if(first&&renderer)msg.remove();info();sheet();if(first||FIT.wChanged)build();FIT.wChanged=false;
+  try{history.replaceState(null,'','?'+new URLSearchParams({t:FIT.t,b:FIT.b,w:FIT.w})+location.hash)}catch(e){}
+}
+getJ('variants.json').then(v=>{
+  VAR=v;const d=v.default;
+  FIT={t:qs.get('t')||d.t,b:qs.get('b')||d.b,w:qs.get('w')||d.w};
+  if(!v.items['t'+FIT.t.replace('/','-')+'_b'+FIT.b.replace('/','-')+'_w'+FIT.w])FIT={t:d.t,b:d.b,w:d.w};
+  const fill=(id,g)=>{const el=document.getElementById(id);el.innerHTML=v.options[g].map(o=>`<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');el.value=FIT[g];
+    el.onchange=()=>{const old=FIT[g];FIT[g]=el.value;if(g==='w'&&old!==el.value)FIT.wChanged=true;
+      if(!v.items['t'+FIT.t.replace('/','-')+'_b'+FIT.b.replace('/','-')+'_w'+FIT.w]){alert('That combination is outside what the design handles.');FIT[g]=old;el.value=old;return}
+      loadFit().catch(()=>{msg.textContent='Could not load that size.'})}};
+  fill('selT','t');fill('selB','b');fill('selW','w');document.getElementById('fit').hidden=false;
+  return loadFit();
+}).catch(()=>getJ('rack_data.json').then(d=>{DATA=d;if(renderer)msg.remove();info();sheet();build()}))
  .catch(()=>{msg.textContent='Could not load the model data.'});
 }
 </script></body></html>

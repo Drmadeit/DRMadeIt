@@ -82,13 +82,17 @@ function request_download(array $file): void
         return;
     }
 
+    $variant = '';
+    if (($set = variant_set((string) ($file['variants'] ?? ''))) !== null) {
+        $variant = variant_pick($set, $_POST)['key'];
+    }
     $token = bin2hex(random_bytes(20));
-    db()->prepare("INSERT INTO downloads (file_id, subscriber_id, token, expires_at) VALUES (?, ?, ?, datetime('now', ?))")
-        ->execute([$file['id'], $subId, $token, '+' . LINK_HOURS . ' hours']);
+    db()->prepare("INSERT INTO downloads (file_id, subscriber_id, token, expires_at, variant) VALUES (?, ?, ?, datetime('now', ?), ?)")
+        ->execute([$file['id'], $subId, $token, '+' . LINK_HOURS . ' hours', $variant]);
 
     $link = base_url() . '/download/' . $token;
     $key = subscriber_key($subId);
-    [$subject, $body] = download_email($file, $link, $key, !empty($_POST['watch']));
+    [$subject, $body] = download_email($file, $link, $key, !empty($_POST['watch']), $variant !== '' ? variant_label($set, $variant) : '');
     $err = send_mail($email, $subject, $body, unsub_headers($key, 'all'));
     if ($err !== null) {
         // Don't lose the visitor: their email is already saved, so hand them the link right here.
@@ -102,15 +106,16 @@ function request_download(array $file): void
 /** GET /download/<token> — stream the file if the link is still good. */
 function serve_download(string $token): void
 {
-    $st = db()->prepare("SELECT d.*, f.file_path, f.title, f.slug, (d.expires_at < datetime('now')) expired
+    $st = db()->prepare("SELECT d.*, f.file_path, f.title, f.slug, f.variants, (d.expires_at < datetime('now')) expired
         FROM downloads d JOIN files f ON f.id = d.file_id WHERE d.token = ?");
     $st->execute([$token]);
     $d = $st->fetch();
+    $vfile = $d && $d['variant'] !== '' ? variant_file((string) $d['variants'], (string) $d['variant'], 'dxf') : null;
     $problem = match (true) {
         !$d => 'This download link is not valid.',
         (bool) $d['expired'] => 'This download link has expired.',
         $d['uses'] >= LINK_USES => 'This download link has been used ' . LINK_USES . ' times already.',
-        $d['file_path'] === '' || !is_file(DATA_DIR . '/files/' . $d['file_path']) => 'This file is not available right now.',
+        $vfile === null && ($d['file_path'] === '' || !is_file(DATA_DIR . '/files/' . $d['file_path'])) => 'This file is not available right now.',
         default => null,
     };
     if ($problem !== null) {
@@ -119,6 +124,20 @@ function serve_download(string $token): void
         return;
     }
     db()->prepare('UPDATE downloads SET uses = uses + 1 WHERE id = ?')->execute([$d['id']]);
+    if ($vfile !== null) { // made-to-measure: the DXF for their sheet
+        $data = (string) gzdecode((string) file_get_contents($vfile));
+        $name = preg_replace('/[^A-Za-z0-9_-]+/', '-', $d['slug']) . '_' . $d['variant'] . '.dxf';
+        while (ob_get_level()) {
+            ob_end_clean();
+        }
+        header('Content-Type: application/dxf');
+        header('Content-Disposition: attachment; filename="' . $name . '"');
+        header('Content-Length: ' . strlen($data));
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex');
+        echo $data;
+        return;
+    }
 
     $path = DATA_DIR . '/files/' . $d['file_path'];
     @set_time_limit(0);
@@ -209,6 +228,19 @@ function serve_viewer(array $file, string $asset): void
         not_found();
     }
     $asset = $asset === '' ? 'index.html' : $asset;
+    // Made-to-measure data comes from variants/<set>/ (stored gzipped)
+    $set = (string) ($file['variants'] ?? '');
+    if ($set !== '' && variant_set($set) && preg_match('/^(variants|model-(\d+)|nest-([a-z0-9_-]+))\.json$/', $asset, $vm)) {
+        $src = $vm[1] === 'variants' ? ROOT . '/variants/' . $set . '/index.json'
+            : (isset($vm[3]) && $vm[3] !== '' ? variant_file($set, $vm[3], 'nest.json') : variant_file($set, 'model-' . $vm[2], 'json'));
+        if (!$src || !is_file($src)) {
+            not_found();
+        }
+        header('Content-Type: application/json');
+        header('Cache-Control: public, max-age=86400');
+        echo str_ends_with($src, '.gz') ? gzdecode((string) file_get_contents($src)) : file_get_contents($src);
+        exit;
+    }
     if (!preg_match('/^[A-Za-z0-9_.-]{1,80}$/', $asset) || str_starts_with($asset, '.') || !is_file($dir . '/' . $asset)) {
         not_found();
     }
