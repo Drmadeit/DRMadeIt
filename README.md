@@ -17,6 +17,11 @@ assets/          css, js, default logo + header photo
 the SQLite database, uploaded photos, download files, sessions and backups.
 A deploy can never overwrite it. Change the location with the `DRM_DATA_DIR` env var.
 
+## Made-to-measure files
+
+`variants/<set>/` holds pre-made sizes of one file (the dry rack has 187: plywood x bit x width).
+The file page shows pickers and the download link serves the exact size picked. Not web-readable.
+
 ## Deploy (Hostinger)
 
 Hostinger → site → Advanced → Git: this repo, branch `main`, install path blank.
