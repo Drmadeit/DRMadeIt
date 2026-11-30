@@ -96,6 +96,12 @@ if ($path === '/') {
     $images = file_images((int) $file['id']);
     render('file', ['file' => $file, 'images' => $images, 'title' => $file['title'],
         'description' => mb_strimwidth($file['description'], 0, 180, '…'), 'ogImage' => img_url($images[0] ?? '')]);
+} elseif (preg_match('#^/files/([A-Za-z0-9-]+)/3d(?:/([A-Za-z0-9_.-]*))?$#', $path, $m)) {
+    $file = find_published_file($m[1]);
+    if (!isset($m[2]) && !str_ends_with((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/')) {
+        redirect('/files/' . $file['slug'] . '/3d/'); // so the page finds its model data next to it
+    }
+    serve_viewer($file, $m[2] ?? '');
 } elseif ($method === 'POST' && preg_match('#^/files/([a-z0-9-]+)/get$#', $path, $m)) {
     check_csrf();
     request_download(find_published_file($m[1]));

@@ -84,6 +84,12 @@ $live = $file['status'] === 'published';
         <label><input type="radio" name="license" value="personal" <?= $file['license'] !== 'commercial' ? 'checked' : '' ?>><span>Personal use</span></label>
         <label><input type="radio" name="license" value="commercial" <?= $file['license'] === 'commercial' ? 'checked' : '' ?>><span>Commercial OK</span></label>
       </div>
+      <?php if ($viewers = viewer_names()): ?>
+      <label>Interactive page <small>(3D model, cut sheet…)</small>
+        <select name="viewer"><option value="">None</option>
+          <?php foreach ($viewers as $vn): ?><option value="<?= e($vn) ?>" <?= ($file['viewer'] ?? '') === $vn ? 'selected' : '' ?>><?= e($vn) ?></option><?php endforeach; ?>
+        </select></label>
+      <?php endif; ?>
       <label>YouTube video <input name="video_url" value="<?= e($file['video_url']) ?>" placeholder="https://youtu.be/…" autocapitalize="none" inputmode="url"></label>
       <label class="a-check"><input type="checkbox" name="featured" value="1" <?= $file['featured'] ? 'checked' : '' ?>> Featured (shows first in the shop)</label>
       <?php if ($dataFiles): ?>

@@ -173,3 +173,56 @@ function makerworld_lookup(string $url): array
     $title = trim(preg_replace('/\s*[-|–]\s*MakerWorld.*$/i', '', $meta('og:title')));
     return ['title' => $title, 'image' => $meta('og:image') ?: $meta('twitter:image'), 'description' => $meta('og:description')];
 }
+
+/** Interactive pages for files live in viewers/<name>/ (in the site) or drmadeit-data/viewers/<name>/ (uploaded). */
+function viewer_dir(string $name): ?string
+{
+    if (!preg_match('/^[a-z0-9-]{1,60}$/', $name)) {
+        return null;
+    }
+    foreach ([DATA_DIR . '/viewers/' . $name, ROOT . '/viewers/' . $name] as $dir) {
+        if (is_file($dir . '/index.html')) {
+            return $dir;
+        }
+    }
+    return null;
+}
+
+function viewer_names(): array
+{
+    $out = [];
+    foreach ([ROOT . '/viewers', DATA_DIR . '/viewers'] as $base) {
+        foreach (glob($base . '/*/index.html') ?: [] as $f) {
+            $out[] = basename(dirname($f));
+        }
+    }
+    $out = array_unique($out);
+    sort($out);
+    return $out;
+}
+
+/** /files/<slug>/3d/ and the files beside its page (model data, images). */
+function serve_viewer(array $file, string $asset): void
+{
+    $dir = viewer_dir((string) ($file['viewer'] ?? ''));
+    if ($dir === null) {
+        not_found();
+    }
+    $asset = $asset === '' ? 'index.html' : $asset;
+    if (!preg_match('/^[A-Za-z0-9_.-]{1,80}$/', $asset) || str_starts_with($asset, '.') || !is_file($dir . '/' . $asset)) {
+        not_found();
+    }
+    $types = ['html' => 'text/html; charset=utf-8', 'json' => 'application/json', 'js' => 'text/javascript', 'css' => 'text/css',
+        'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp', 'svg' => 'image/svg+xml'];
+    $ext = strtolower(pathinfo($asset, PATHINFO_EXTENSION));
+    if (!isset($types[$ext])) {
+        not_found();
+    }
+    header('Content-Type: ' . $types[$ext]);
+    header('Cache-Control: public, max-age=3600');
+    if ($asset === 'index.html') {
+        stat_view();
+    }
+    readfile($dir . '/' . $asset);
+    exit;
+}

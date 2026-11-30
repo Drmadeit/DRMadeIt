@@ -77,6 +77,7 @@ function save_file_item(): void
         'price_cents' => max(0, $price),
         'buy_url' => $buyUrl,
         'makerworld_url' => clean_url((string) ($_POST['makerworld_url'] ?? '')),
+        'viewer' => isset($_POST['viewer']) && ($_POST['viewer'] === '' || viewer_dir((string) $_POST['viewer'])) ? (string) $_POST['viewer'] : ($old['viewer'] ?? ''),
         'description' => trim((string) ($_POST['description'] ?? '')),
         'formats' => strtoupper(trim(preg_replace('/[\s,;\/]+/', ', ', (string) ($_POST['formats'] ?? '')), ', ')),
         'notes' => trim((string) ($_POST['notes'] ?? '')),

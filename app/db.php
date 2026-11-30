@@ -301,6 +301,11 @@ function migrate(PDO $pdo): void
         18 => function (PDO $pdo): void {
             $pdo->exec("INSERT OR IGNORE INTO settings (key, value) VALUES ('test_email', '21productionz@gmail.com')");
         },
+        19 => function (PDO $pdo): void {
+            // A file can have an interactive page (3D model, cut sheet…) made with Claude: viewers/<name>/index.html
+            $pdo->exec("ALTER TABLE files ADD COLUMN viewer TEXT NOT NULL DEFAULT ''");
+            $pdo->exec("UPDATE files SET viewer = 'dry-rack' WHERE slug = 'single-sheet-modular-dry-rack'");
+        },
     ];
     foreach ($migrations as $v => $fn) {
         if ($v > $version) {
