@@ -71,7 +71,7 @@ ul.specs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 </style></head><body>
 <header class="band"><div class="wrap">
   <div><h1>Single Sheet Modular Dry Rack</h1>
-  <p>One 4×8 sheet of 3/4" plywood, two rolling racks for doors, drawer fronts and panels. Pick a setup, spin it, explode it, and check the nest it comes from.</p></div>
+  <p>One 4×8 sheet of <span class="plyT">3/4"</span> plywood, two rolling racks for doors, drawer fronts and panels. Pick a setup, spin it, explode it, and check the nest it comes from.</p></div>
   <a class="dl" href="../" id="topGet">Get the free DXF</a>
 </div></header>
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -90,7 +90,7 @@ ul.specs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
     <aside id="info"></aside>
   </div>
   <h2 style="margin-top:34px">Cut sheet</h2>
-  <div class="legend"><span><i style="background:var(--ply)"></i>3/4" plywood part</span><span><i style="background:#3a3a3a"></i>3/8" insert hole · 1/8" pilot</span><span><i style="background:transparent;border:1.5px dashed var(--mute)"></i>48.5 × 96.5 machine sheet</span></div>
+  <div class="legend"><span><i style="background:var(--ply)"></i><span class="plyT">3/4"</span> plywood part</span><span><i style="background:#3a3a3a"></i>3/8" insert hole · 1/8" pilot</span><span><i style="background:transparent;border:1.5px dashed var(--mute)"></i>48.5 × 96.5 machine sheet</span></div>
   <div class="sheet" id="sheet"></div>
 </div></section>
 <section class="band"><div class="wrap notes">
@@ -100,7 +100,7 @@ ul.specs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
     <li>Trees nest in pairs on shared cut lines, one 1/4" pass between them.</li>
     <li>Personal use only, gifts included. Don't sell what you build from it or share the file.</li></ul></div>
   <div class="flag"><h3>Before you cut</h3><ul>
-    <li>Slots are sized for true 3/4" plywood. Measure your sheet: 23/32" will fit loose.</li>
+    <li>Slots are sized for the plywood you pick above. Measure your sheet with calipers before you cut.</li>
     <li>Cut in this order: holes and dados, a skin pass on every part, small parts through, trees through last. Freeing the trees early lets the edge strip move.</li>
     <li>Screw the trees up through the caster boards. No glue anywhere.</li></ul></div>
   <div><h3>Hardware</h3><ul>
@@ -132,7 +132,7 @@ function chips(){document.getElementById('chips').innerHTML=SETUPS.map(s=>`<butt
 function info(){
   const s=get(),sheets=Math.ceil(s.mods/2),n=DATA?DATA.configs[key].filter(p=>p.kind==='ply').length:'–';
   document.getElementById('info').innerHTML=`<h2>${esc(s.name)}</h2><p>${esc(s.blurb)}</p>
-   <div class="big"><div><b class="acc">${sheets}</b><span>sheet${sheets>1?'s':''} of 3/4" ply</span></div><div><b>${s.mods*20}</b><span>drying levels</span></div><div><b>${n}</b><span>parts in this setup</span></div></div>
+   <div class="big"><div><b class="acc">${sheets}</b><span>sheet${sheets>1?'s':''} of ${plyLabel()} ply</span></div><div><b>${s.mods*20}</b><span>drying levels</span></div><div><b>${n}</b><span>parts in this setup</span></div></div>
    <ul class="specs">${s.specs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${cutsHtml()}`;
 }
 const lab=(g,v)=>((VAR&&VAR.options[g].find(o=>o.value===v))||{label:v}).label;
@@ -217,8 +217,16 @@ async function loadFit(){
   MODELS[FIT.w]=m;const first=!DATA;DATA={configs:m.configs,counts:m.counts,nest:n};
   const href='../?'+new URLSearchParams({t:FIT.t,b:FIT.b,w:FIT.w})+'#get';
   document.getElementById('getFit').href=href;document.getElementById('topGet').href=href;
+  document.querySelectorAll('.plyT').forEach(e=>e.textContent=plyLabel());
   if(first&&renderer)msg.remove();info();sheet();if(first||FIT.wChanged)build();FIT.wChanged=false;
   try{history.replaceState(null,'','?'+new URLSearchParams({t:FIT.t,b:FIT.b,w:FIT.w})+location.hash)}catch(e){}
+}
+function plyLabel(){if(!VAR||!FIT)return '3/4"';const o=VAR.options.t.find(o=>o.value===FIT.t);return o?o.label.replace(/\s*\(.*\)$/,''):'3/4"'}
+function okKey(t,b,w){return !!VAR.items['t'+t.replace('/','-')+'_b'+b.replace('/','-')+'_w'+w]}
+function greyOut(){ // bits/spacings that don't make a clean sheet for this plywood can't be picked
+  const sb=document.getElementById('selB'),sw=document.getElementById('selW');
+  [...sb.options].forEach(o=>o.disabled=!okKey(FIT.t,o.value,FIT.w));
+  [...sw.options].forEach(o=>o.disabled=!okKey(FIT.t,FIT.b,o.value)&&![...sb.options].some(b=>okKey(FIT.t,b.value,o.value)));
 }
 getJ('variants.json').then(v=>{
   VAR=v;const d=v.default;
@@ -226,9 +234,10 @@ getJ('variants.json').then(v=>{
   if(!v.items['t'+FIT.t.replace('/','-')+'_b'+FIT.b.replace('/','-')+'_w'+FIT.w])FIT={t:d.t,b:d.b,w:d.w};
   const fill=(id,g)=>{const el=document.getElementById(id);el.innerHTML=v.options[g].map(o=>`<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');el.value=FIT[g];
     el.onchange=()=>{const old=FIT[g];FIT[g]=el.value;if(g==='w'&&old!==el.value)FIT.wChanged=true;
-      if(!v.items['t'+FIT.t.replace('/','-')+'_b'+FIT.b.replace('/','-')+'_w'+FIT.w]){alert('That combination is outside what the design handles.');FIT[g]=old;el.value=old;return}
+      if(!okKey(FIT.t,FIT.b,FIT.w)){const b=v.options.b.find(o=>okKey(FIT.t,o.value,FIT.w));if(b){FIT.b=b.value;document.getElementById('selB').value=b.value}else{FIT[g]=old;el.value=old;greyOut();return}}
+      greyOut();
       loadFit().catch(()=>{msg.textContent='Could not load that size.'})}};
-  fill('selT','t');fill('selB','b');fill('selW','w');document.getElementById('fit').hidden=false;
+  fill('selT','t');fill('selB','b');fill('selW','w');greyOut();document.getElementById('fit').hidden=false;
   return loadFit();
 }).catch(()=>getJ('rack_data.json').then(d=>{DATA=d;if(renderer)msg.remove();info();sheet();build()}))
  .catch(()=>{msg.textContent='Could not load the model data.'});

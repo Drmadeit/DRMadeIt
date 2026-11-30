@@ -30,11 +30,8 @@ function variant_pick(array $set, array $in): array
     $b = (string) ($in['b'] ?? $set['default']['b']);
     $w = (string) ($in['w'] ?? $set['default']['w']);
     $key = variant_key($t, $b, $w);
-    if (!isset($set['items'][$key])) {
-        [$t, $b, $w] = [$set['default']['t'], $set['default']['b'], $set['default']['w']];
-        $key = variant_key($t, $b, $w);
-    }
-    return ['t' => $t, 'b' => $b, 'w' => $w, 'key' => $key];
+    // ok = false: that combination doesn't exist (never quietly swap in a different size)
+    return ['t' => $t, 'b' => $b, 'w' => $w, 'key' => $key, 'ok' => isset($set['items'][$key])];
 }
 
 function variant_key(string $t, string $b, string $w): string

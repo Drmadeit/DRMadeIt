@@ -75,6 +75,16 @@ function request_download(array $file): void
         db()->prepare('INSERT OR IGNORE INTO file_watchers (subscriber_id, file_id) VALUES (?, ?)')->execute([$subId, $file['id']]);
     }
 
+    $variant = '';
+    if (($set = variant_set((string) ($file['variants'] ?? ''))) !== null) {
+        $vp = variant_pick($set, $_POST);
+        if (!$vp['ok']) {
+            render('file', $state + ['formError' => "That plywood and bit combination doesn't make a clean sheet. Try a different bit."]);
+            return;
+        }
+        $variant = $vp['key'];
+    }
+
     $recent = db()->prepare("SELECT COUNT(*) FROM downloads WHERE subscriber_id = ? AND created_at >= datetime('now', '-1 hour')");
     $recent->execute([$subId]);
     if ((int) $recent->fetchColumn() >= REQUESTS_PER_HOUR) {
@@ -82,10 +92,6 @@ function request_download(array $file): void
         return;
     }
 
-    $variant = '';
-    if (($set = variant_set((string) ($file['variants'] ?? ''))) !== null) {
-        $variant = variant_pick($set, $_POST)['key'];
-    }
     $token = bin2hex(random_bytes(20));
     db()->prepare("INSERT INTO downloads (file_id, subscriber_id, token, expires_at, variant) VALUES (?, ?, ?, datetime('now', ?), ?)")
         ->execute([$file['id'], $subId, $token, '+' . LINK_HOURS . ' hours', $variant]);

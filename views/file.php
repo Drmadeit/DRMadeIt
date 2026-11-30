@@ -44,12 +44,25 @@ $embed = $file['video_url'] ? youtube_embed_url($file['video_url']) : null;
           <?= csrf_field() ?>
           <?php if (!empty($formError)): ?><p class="error"><?= e($formError) ?></p><?php endif; ?>
           <?php if ($vset = variant_set((string) ($file['variants'] ?? ''))): $vp = variant_pick($vset, $_POST ?: $_GET); ?>
-          <div class="fit-pick">
+          <div class="fit-pick" data-keys="<?= e(implode(' ', array_keys($vset['items']))) ?>">
             <?php foreach (['t' => 'Plywood', 'b' => 'Profile bit', 'w' => 'Tree spacing'] as $g => $glabel): ?>
               <label><?= $glabel ?> <select name="<?= $g ?>"><?php foreach ($vset['options'][$g] as $o): ?><option value="<?= e($o['value']) ?>"<?= $o['value'] === $vp[$g] ? ' selected' : '' ?>><?= e($o['label']) ?></option><?php endforeach; ?></select></label>
             <?php endforeach; ?>
             <p class="fine">Measure your sheet. The slots and notches are cut to fit it.</p>
           </div>
+          <script>
+          (function () { // grey out bits that don't work with the chosen plywood + spacing
+            var box = document.currentScript.previousElementSibling, keys = ' ' + box.dataset.keys + ' ';
+            var sel = function (n) { return box.querySelector('[name=' + n + ']'); };
+            var k = function (t, b, w) { return ' t' + t.replace('/', '-') + '_b' + b.replace('/', '-') + '_w' + w + ' '; };
+            function sync() {
+              var t = sel('t').value, w = sel('w').value, b = sel('b');
+              [].forEach.call(b.options, function (o) { o.disabled = keys.indexOf(k(t, o.value, w)) < 0; });
+              if (b.selectedOptions[0].disabled) { var ok = [].find.call(b.options, function (o) { return !o.disabled; }); if (ok) b.value = ok.value; }
+            }
+            box.addEventListener('change', sync); sync();
+          })();
+          </script>
           <?php endif; ?>
           <label for="email"><?= $mw ? 'No account? Email me the free download' : 'Email me the free download' ?></label>
           <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" value="<?= e($email ?? '') ?>">
