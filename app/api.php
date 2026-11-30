@@ -78,6 +78,11 @@ function api_upload(): array
         }
     }
     // Interactive page (3D model etc.): viewer_name + viewer_files[] (index.html plus anything it loads)
+    // Or point at a 3D page that's already on the site: viewer=shop-sheet#router-4x8 (# opens it on that design)
+    if ($p('viewer') !== '') {
+        viewer_dir($p('viewer')) && preg_match('/^[a-z0-9-]{1,60}(#[A-Za-z0-9_-]{1,60})?$/', $p('viewer')) ?: throw new RuntimeException('No 3D page called ' . viewer_base($p('viewer')) . ' on the site.');
+        $set('viewer', $p('viewer'));
+    }
     if ($p('viewer_name') !== '' && !empty($_FILES['viewer_files']['name'][0] ?? '')) {
         $set('viewer', save_viewer($p('viewer_name'), $_FILES['viewer_files']));
     }
@@ -120,7 +125,7 @@ function api_upload(): array
     $st->execute([$id]);
     $row = $st->fetch();
     return ['ok' => true, 'created' => !$file, 'file' => $row, 'photos_added' => $photos,
-        'page' => base_url() . '/files/' . $row['slug'], 'viewer_page' => $row['viewer'] !== '' ? base_url() . '/files/' . $row['slug'] . '/3d/' : null,
+        'page' => base_url() . '/files/' . $row['slug'], 'viewer_page' => $row['viewer'] !== '' ? base_url() . viewer_href($row) : null,
         'admin' => base_url() . '/admin/files/' . $id,
         'note' => $row['status'] === 'published' ? 'This file is live; changes show now.' : 'Saved as a draft. Publish it in the admin when it looks right.'];
 }

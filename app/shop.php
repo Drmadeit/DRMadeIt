@@ -202,6 +202,7 @@ function makerworld_lookup(string $url): array
 /** Interactive pages for files live in viewers/<name>/ (in the site) or drmadeit-data/viewers/<name>/ (uploaded). */
 function viewer_dir(string $name): ?string
 {
+    $name = viewer_base($name);
     if (!preg_match('/^[a-z0-9-]{1,60}$/', $name)) {
         return null;
     }
@@ -211,6 +212,19 @@ function viewer_dir(string $name): ?string
         }
     }
     return null;
+}
+
+/** "shop-sheet#router-4x8" -> "shop-sheet" (the part after # picks a design inside a shared 3D page) */
+function viewer_base(string $viewer): string
+{
+    return explode('#', $viewer, 2)[0];
+}
+
+/** Link to a file's 3D page, opened on its own design when the page holds several. */
+function viewer_href(array $file): string
+{
+    $hash = explode('#', (string) ($file['viewer'] ?? ''), 2)[1] ?? '';
+    return '/files/' . $file['slug'] . '/3d/' . ($hash !== '' && preg_match('/^[A-Za-z0-9_-]{1,60}$/', $hash) ? '#' . $hash : '');
 }
 
 function viewer_names(): array

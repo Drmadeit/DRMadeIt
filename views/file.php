@@ -22,7 +22,7 @@ $embed = $file['video_url'] ? youtube_embed_url($file['video_url']) : null;
   <h1 class="page-title<?= mb_strlen($file['title']) > 22 ? ' is-long' : '' ?>"><?= e($file['title']) ?></h1>
   <p class="meta"><?= e(type_label($file['type'])) ?> · <b class="<?= $free ? 'free' : '' ?>"><?= e(price_label((int) $file['price_cents'])) ?></b></p>
   <?php if (!empty($file['viewer']) && viewer_dir($file['viewer'])): ?>
-    <a class="btn btn-outline btn-wide btn-3d" href="/files/<?= e($file['slug']) ?>/3d/"><?= icon('ruler', 20) ?> Explore it in 3D</a>
+    <a class="btn btn-outline btn-wide btn-3d" href="<?= e(viewer_href($file)) ?>"><?= icon('ruler', 20) ?> Explore it in 3D</a>
   <?php endif; ?>
 
   <?php if ($mw = $file['makerworld_url'] ?? ''): ?>

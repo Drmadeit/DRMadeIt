@@ -87,7 +87,7 @@ $live = $file['status'] === 'published';
       <?php if ($viewers = viewer_names()): ?>
       <label>Interactive page <small>(3D model, cut sheet…)</small>
         <select name="viewer"><option value="">None</option>
-          <?php foreach ($viewers as $vn): ?><option value="<?= e($vn) ?>" <?= ($file['viewer'] ?? '') === $vn ? 'selected' : '' ?>><?= e($vn) ?></option><?php endforeach; ?>
+          <?php foreach ($viewers as $vn): ?><option value="<?= e($vn) ?>" <?= viewer_base((string) ($file['viewer'] ?? '')) === $vn ? 'selected' : '' ?>><?= e($vn) ?></option><?php endforeach; ?>
         </select></label>
       <?php endif; ?>
       <label>YouTube video <input name="video_url" value="<?= e($file['video_url']) ?>" placeholder="https://youtu.be/…" autocapitalize="none" inputmode="url"></label>
