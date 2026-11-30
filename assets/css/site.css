@@ -444,8 +444,8 @@ html { overflow-x: clip; } /* nothing may ever push the page sideways */
 .unsub { max-width: 520px; margin: 0 auto; text-align: center; }
 .unsub .btn { margin-top: 8px; }
 .btn-3d { margin: 0 0 14px; }
-.fit-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.fit-pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
 .fit-pick label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
 .fit-pick select { font: inherit; font-size: 15px; min-height: 44px; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; width: 100%; }
 .fit-pick .fine { grid-column: 1 / -1; margin: 0; }
-@media (max-width: 520px) { .fit-pick { grid-template-columns: 1fr 1fr; } .fit-pick label:first-child { grid-column: 1 / -1; } }
+.fit-pick label:first-child { grid-column: 1 / -1; }
