@@ -45,10 +45,10 @@ $embed = $file['video_url'] ? youtube_embed_url($file['video_url']) : null;
           <?php if (!empty($formError)): ?><p class="error"><?= e($formError) ?></p><?php endif; ?>
           <?php if ($vset = variant_set((string) ($file['variants'] ?? ''))): $vp = variant_pick($vset, $_POST ?: $_GET); ?>
           <div class="fit-pick" data-keys="<?= e(implode(' ', array_keys($vset['items']))) ?>">
-            <?php foreach (['t' => 'Plywood', 'b' => 'Profile bit', 'w' => 'Rack width'] as $g => $glabel): ?>
-              <label><?= $glabel ?> <select name="<?= $g ?>"><?php foreach ($vset['options'][$g] as $o): ?><option value="<?= e($o['value']) ?>"<?= $o['value'] === $vp[$g] ? ' selected' : '' ?>><?= e($o['label']) ?></option><?php endforeach; ?></select></label>
+            <?php foreach (($vset['labels'] ?? []) + ['t' => 'Plywood', 'b' => 'Profile bit', 'w' => 'Rack width'] as $g => $glabel): ?>
+              <label><?= e($glabel) ?> <select name="<?= $g ?>"><?php foreach ($vset['options'][$g] as $o): ?><option value="<?= e($o['value']) ?>"<?= $o['value'] === $vp[$g] ? ' selected' : '' ?>><?= e($o['label']) ?></option><?php endforeach; ?></select></label>
             <?php endforeach; ?>
-            <p class="fine">Measure your sheet. The slots and notches are cut to fit it.</p>
+            <p class="fine"><?= e($vset['note'] ?? 'Measure your sheet. The slots and notches are cut to fit it.') ?></p>
           </div>
           <script>
           (function () { // grey out bits that don't work with the chosen plywood + spacing

@@ -89,6 +89,10 @@ function api_upload(): array
     if ($p('viewer_name') !== '' && !empty($_FILES['viewer_files']['name'][0] ?? '')) {
         $set('viewer', save_viewer($p('viewer_name'), $_FILES['viewer_files']));
     }
+    if (isset($_POST['variants'])) { // made-to-measure set (a folder in variants/), or empty to turn it off
+        $p('variants') === '' || variant_set($p('variants')) !== null ?: throw new RuntimeException('No made-to-measure set called ' . $p('variants') . '.');
+        $set('variants', $p('variants'));
+    }
     if (in_array($p('status'), ['published', 'draft'], true)) {
         $set('status', $p('status'));
     }

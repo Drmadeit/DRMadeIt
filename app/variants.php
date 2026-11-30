@@ -5,6 +5,8 @@ declare(strict_types=1);
  * Made-to-measure files: a design generated ahead of time for many sheet thicknesses, bits and widths.
  *   variants/<set>/index.json             the choices and what each one changes
  *   variants/<set>/<key>.dxf.gz           the full-sheet DXF for that combination
+ *   variants/<set>/<key>.zip              ...or a zip, when a size is more than one sheet
+ *   index.json may also set labels {t, b, w} and note (the line under the pickers)
  *   variants/<set>/<key>.nest.json.gz     its cut sheet (for the 3D page)
  *   variants/<set>/model-<width>.json.gz  the 3D model for each width
  * A file uses a set when files.variants = '<set>'. The email download then sends the visitor's size.
@@ -47,7 +49,7 @@ function variant_label(array $set, string $key): string
         return '';
     }
     $lab = fn (string $group, string $v) => array_column($set['options'][$group], 'label', 'value')[$v] ?? $v;
-    return $lab('t', $it['t']) . ' ply · ' . $lab('b', $it['b']) . ' bit · ' . $it['w'] . '" wide';
+    return $lab('t', $it['t']) . ' ply · ' . $lab('b', $it['b']) . ' bit · ' . $lab('w', $it['w']);
 }
 
 function variant_file(string $set, string $key, string $ext): ?string
@@ -55,6 +57,6 @@ function variant_file(string $set, string $key, string $ext): ?string
     if (!preg_match('/^[a-z0-9_-]{1,60}$/', $key)) {
         return null;
     }
-    $f = ROOT . '/variants/' . $set . '/' . $key . '.' . $ext . '.gz';
+    $f = ROOT . '/variants/' . $set . '/' . $key . '.' . $ext . ($ext === 'zip' ? '' : '.gz');
     return is_file($f) ? $f : null;
 }

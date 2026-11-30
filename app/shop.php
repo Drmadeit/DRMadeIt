@@ -116,7 +116,7 @@ function serve_download(string $token): void
         FROM downloads d JOIN files f ON f.id = d.file_id WHERE d.token = ?");
     $st->execute([$token]);
     $d = $st->fetch();
-    $vfile = $d && $d['variant'] !== '' ? variant_file((string) $d['variants'], (string) $d['variant'], 'dxf') : null;
+    $vfile = $d && $d['variant'] !== '' ? (variant_file((string) $d['variants'], (string) $d['variant'], 'dxf') ?? variant_file((string) $d['variants'], (string) $d['variant'], 'zip')) : null;
     $problem = match (true) {
         !$d => 'This download link is not valid.',
         (bool) $d['expired'] => 'This download link has expired.',
@@ -131,12 +131,13 @@ function serve_download(string $token): void
     }
     db()->prepare('UPDATE downloads SET uses = uses + 1 WHERE id = ?')->execute([$d['id']]);
     if ($vfile !== null) { // made-to-measure: the DXF for their sheet
-        $data = (string) gzdecode((string) file_get_contents($vfile));
-        $name = preg_replace('/[^A-Za-z0-9_-]+/', '-', $d['slug']) . '_' . $d['variant'] . '.dxf';
+        $zip = str_ends_with($vfile, '.zip'); // a size with more than one sheet comes as a zip
+        $data = $zip ? (string) file_get_contents($vfile) : (string) gzdecode((string) file_get_contents($vfile));
+        $name = preg_replace('/[^A-Za-z0-9_-]+/', '-', $d['slug']) . '_' . $d['variant'] . ($zip ? '.zip' : '.dxf');
         while (ob_get_level()) {
             ob_end_clean();
         }
-        header('Content-Type: application/dxf');
+        header('Content-Type: ' . ($zip ? 'application/zip' : 'application/dxf'));
         header('Content-Disposition: attachment; filename="' . $name . '"');
         header('Content-Length: ' . strlen($data));
         header('Cache-Control: no-store');
