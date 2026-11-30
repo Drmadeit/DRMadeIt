@@ -4,7 +4,9 @@ declare(strict_types=1);
 /**
  * Upload door for Claude (or any script you trust): add or update files without the admin.
  *   GET  /api/files   -> list of your file items (id, title, slug, status)
- *   POST /api/upload  -> add a file item as a DRAFT, or update one (id=… or slug=…)
+ *   GET  /api/stats   -> the Stats screen as numbers (?days=7, 30, or 0 for all time). Counts only, no email addresses.
+ *   POST /api/upload  -> add a file item (a draft unless status=published), or update one (id=… or slug=…)
+ *                        status=published / status=draft puts it live or takes it down.
  * Key: header "Authorization: Bearer <key>" (or X-Api-Key). Only a hash of the key is stored here.
  * Make a new key in Admin → Settings → Uploads (the old one stops working).
  */
@@ -29,6 +31,7 @@ function api_route(string $path, string $method): bool
         $out = match (true) {
             $path === '/api/files' && $method === 'GET' => ['ok' => true, 'files' => db()->query(
                 "SELECT id, title, slug, type, status, viewer, makerworld_url, '" . base_url() . "/files/' || slug AS url FROM files ORDER BY id")->fetchAll()],
+            $path === '/api/stats' && $method === 'GET' => ['ok' => true, 'days' => ($d = max(0, min(3650, (int) ($_GET['days'] ?? 30))))] + stats_report($d),
             $path === '/api/upload' && $method === 'POST' => api_upload(),
             default => null,
         };
@@ -38,7 +41,7 @@ function api_route(string $path, string $method): bool
     }
     if ($out === null) {
         http_response_code(404);
-        $out = ['ok' => false, 'error' => 'Use GET /api/files or POST /api/upload.'];
+        $out = ['ok' => false, 'error' => 'Use GET /api/files, GET /api/stats or POST /api/upload.'];
     }
     echo json_encode($out, JSON_UNESCAPED_SLASHES);
     return true;
@@ -85,6 +88,9 @@ function api_upload(): array
     }
     if ($p('viewer_name') !== '' && !empty($_FILES['viewer_files']['name'][0] ?? '')) {
         $set('viewer', save_viewer($p('viewer_name'), $_FILES['viewer_files']));
+    }
+    if (in_array($p('status'), ['published', 'draft'], true)) {
+        $set('status', $p('status'));
     }
     if (!$file) {
         $title = $changes['title'] ?? '';

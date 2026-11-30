@@ -49,7 +49,8 @@ function save_file_item(): void
         if ($title === '') {
             throw new RuntimeException('Give the file a title (or upload the file and it uses the file name).');
         }
-        if ($status === 'published' && !$paid && $filePath === '' && trim((string) ($_POST['makerworld_url'] ?? '')) === '') {
+        $has3d = (string) ($_POST['viewer'] ?? $old['viewer'] ?? '') !== ''; // a 3D page alone is enough to show (look now, download later)
+        if ($status === 'published' && !$paid && !$has3d && $filePath === '' && trim((string) ($_POST['makerworld_url'] ?? '')) === '') {
             $status = 'draft';
             flash('Saved as a DRAFT: upload the download file (or add its MakerWorld link), then tap Publish.');
         }

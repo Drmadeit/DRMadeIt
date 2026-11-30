@@ -18,10 +18,10 @@ Link hub, free/paid CNC file shop, private admin. PHP 8 front controller + SQLit
 - `.htaccess` blocks app, views, viewers, variants, and .md/.json/.sqlite from the web.
 
 ## Posting files
-- `POST /api/upload` with an API key header. New items are always drafts, published from /admin.
+- `POST /api/upload` with an API key header. New items are drafts unless `status=published`; `status=draft` takes one down. `GET /api/stats?days=30` returns the stats numbers.
 - The key is never stored in this repo. Never commit it.
 
 ## State as of 2026-11-30
 - Dry rack made-to-measure is live: /files/single-sheet-modular-dry-rack
 - Shop Sheet Series: 10 designs posted as drafts with 3D pages. No DXF downloads yet.
-- Stats: taps on Amazon links are counted, visible at /admin/stats (Link taps). No stats API yet.
+- Stats: taps on Amazon links are counted, visible at /admin/stats (Link taps). Read them with `GET /api/stats`.
