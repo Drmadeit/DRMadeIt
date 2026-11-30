@@ -223,6 +223,18 @@ function admin_route(string $path, string $method): void
             }
             admin_render('settings', ['section' => $section, 'tab' => 'settings', 'title' => SETTINGS_SECTIONS[$section][0]]);
         },
+        'POST /admin/uploads/new-key' => function () {
+            $key = 'drm_' . bin2hex(random_bytes(24));
+            set_setting('api_key_hash', hash('sha256', $key));
+            $_SESSION['new_api_key'] = $key;
+            flash('New key made. The old one stopped working.');
+            redirect('/admin/settings/uploads');
+        },
+        'POST /admin/uploads/off' => function () {
+            set_setting('api_key_hash', '');
+            flash('Uploads from Claude are switched off.');
+            redirect('/admin/settings/uploads');
+        },
         'POST /admin/settings/(\w+)' => fn ($section) => save_settings(isset(SETTINGS_SECTIONS[$section]) ? $section : 'profile'),
         'POST /admin/password' => fn () => change_password(),
         'GET /admin/email-test' => fn () => admin_render('email_test', ['tab' => 'content', 'title' => 'Test emails']),
@@ -440,6 +452,7 @@ const SETTINGS_SECTIONS = [
     'email' => ['Email sending', 'mail', 'For free download links'],
     'amazon' => ['Amazon', 'link', 'Associates tracking ID'],
     'wording' => ['Wording', 'file', 'Footer line, file license text'],
+    'uploads' => ['Uploads from Claude', 'download', 'Key for the "post to my site" skill'],
     'password' => ['Password', 'sliders', 'Change your admin password'],
     'backup' => ['Backup', 'download', 'Download a copy of everything'],
 ];

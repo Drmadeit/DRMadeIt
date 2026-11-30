@@ -48,6 +48,12 @@ if (str_starts_with($path, '/admin') && $path !== '/admin.webmanifest') {
     exit;
 }
 
+if (str_starts_with($path, '/api/')) {
+    require ROOT . '/app/admin.php'; // upload helpers
+    api_route($path, $method);
+    exit;
+}
+
 if (preg_match('#^/media/([^/]+)$#', $path, $m)) {
     serve_media($m[1]);
 }

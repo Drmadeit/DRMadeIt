@@ -92,3 +92,21 @@ $field = fn (string $key, string $label, string $type = 'text', string $ph = '')
   <button class="a-btn">Change password</button>
 </form>
 <?php endif; ?>
+
+<?php if ($section === 'uploads'): $newKey = $_SESSION['new_api_key'] ?? null; unset($_SESSION['new_api_key']); ?>
+<section class="a-card a-form">
+  <p class="a-status <?= setting('api_key_hash') !== '' ? 'is-live' : '' ?>"><?= setting('api_key_hash') !== '' ? '● On: Claude can add files to your site as drafts' : '○ Off' ?></p>
+  <p class="a-hint">The "post to my site" skill uses a secret key to send new files, photos and 3D pages here. Everything new arrives as a <b>draft</b>; nothing goes public until you tap Publish.</p>
+  <?php if ($newKey): ?>
+    <label>Your new key <small>(shown once: copy it into the skill)</small> <input readonly value="<?= e($newKey) ?>" onfocus="this.select()"></label>
+    <button type="button" class="a-btn" data-copy="<?= e($newKey) ?>">Copy key</button>
+  <?php endif; ?>
+  <form method="post" action="/admin/uploads/new-key" data-confirm="Make a new key? The skill stops working until you give it the new one."><?= csrf_field() ?>
+    <button class="a-btn a-btn-outline">Make a new key</button></form>
+  <?php if (setting('api_key_hash') !== ''): ?>
+  <form method="post" action="/admin/uploads/off" data-confirm="Switch uploads from Claude off?"><?= csrf_field() ?>
+    <button class="a-btn a-btn-outline">Switch off</button></form>
+  <?php endif; ?>
+  <p class="a-hint">Only make a new key if the old one leaked. Then tell Claude the new key so it can update the skill.</p>
+</section>
+<?php endif; ?>

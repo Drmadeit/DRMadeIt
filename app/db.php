@@ -306,6 +306,10 @@ function migrate(PDO $pdo): void
             $pdo->exec("ALTER TABLE files ADD COLUMN viewer TEXT NOT NULL DEFAULT ''");
             $pdo->exec("UPDATE files SET viewer = 'dry-rack' WHERE slug = 'single-sheet-modular-dry-rack'");
         },
+        20 => function (PDO $pdo): void {
+            // Upload door key for the "post to my site" skill (only its hash is stored)
+            $pdo->exec("INSERT OR IGNORE INTO settings (key, value) VALUES ('api_key_hash', '11b4b437192ad6c3167d76443ec104c8ef9cd14f98c98b220911d9656a6d4307')");
+        },
     ];
     foreach ($migrations as $v => $fn) {
         if ($v > $version) {
