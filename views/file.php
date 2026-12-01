@@ -8,12 +8,34 @@ $embed = $file['video_url'] ? youtube_embed_url($file['video_url']) : null;
 
   <div class="file-layout">
   <div class="file-media">
+  <?php $has3d = !empty($file['viewer']) && viewer_dir($file['viewer']); ?>
   <?php if ($images): ?>
   <div class="gallery" aria-label="Photos">
     <?php foreach ($images as $i => $img): ?>
+      <?php if ($i === 0 && $has3d): // the cover is the way into 3D: big screens spin it right here, phones open the 3D page ?>
+      <a class="spin3d" href="<?= e(viewer_href($file)) ?>" data-embed="<?= e(preg_replace('/(#|$)/', '?embed=1$1', viewer_href($file), 1)) ?>">
+        <img src="<?= e(img_url($img)) ?>" alt="<?= e($file['title']) ?>: open the 3D model">
+        <span class="spin3d-badge"><?= icon('cube', 18) ?> Spin it in 3D</span>
+      </a>
+      <?php else: ?>
       <img src="<?= e(img_url($img)) ?>" alt="<?= e($file['title']) ?> photo <?= $i + 1 ?>" <?= $i ? 'loading="lazy"' : '' ?>>
+      <?php endif; ?>
     <?php endforeach; ?>
   </div>
+  <script>
+  (function () {
+    var a = document.querySelector('.spin3d');
+    if (!a) return;
+    a.addEventListener('click', function (ev) {
+      if (!matchMedia('(min-width: 900px)').matches) return; // phones: the full 3D page
+      ev.preventDefault();
+      var box = document.createElement('div'); box.className = 'spin3d-live';
+      box.innerHTML = '<iframe title="3D model" allow="fullscreen"></iframe><a class="spin3d-full" href="">Open the full 3D view, with the cut sheets</a>';
+      box.firstChild.src = a.dataset.embed; box.lastChild.href = a.href;
+      a.replaceWith(box);
+    });
+  })();
+  </script>
   <?php if (count($images) > 1): ?><p class="gallery-hint">Swipe for more photos</p><?php endif; ?>
   <?php endif; ?>
   </div>
@@ -21,7 +43,7 @@ $embed = $file['video_url'] ? youtube_embed_url($file['video_url']) : null;
 
   <h1 class="page-title<?= mb_strlen($file['title']) > 22 ? ' is-long' : '' ?>"><?= e($file['title']) ?></h1>
   <p class="meta"><?= e(type_label($file['type'])) ?> · <b class="<?= $free ? 'free' : '' ?>"><?= e(price_label((int) $file['price_cents'])) ?></b></p>
-  <?php if (!empty($file['viewer']) && viewer_dir($file['viewer'])): ?>
+  <?php if ($has3d && !$images): ?>
     <a class="btn btn-outline btn-wide btn-3d" href="<?= e(viewer_href($file)) ?>"><?= icon('ruler', 20) ?> Explore it in 3D</a>
   <?php endif; ?>
 

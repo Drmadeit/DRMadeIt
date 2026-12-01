@@ -3,6 +3,7 @@
 <title>Shop Sheet Series · D.R. Made It</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')}catch(e){}</script>
 <style>
 /* VOICE: a shop drawing from a cabinetmaker who builds his own tools — direct, exact, proud of the work.
    IDEA: the plan sheet pinned above the CNC: model on top, cut sheet below, numbers in the margin.
@@ -58,6 +59,13 @@ ul.specs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .back{display:inline-block;color:var(--mute);text-decoration:none;font-weight:600;margin-bottom:10px;padding:6px 0}.back:hover{color:var(--ink)}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.view{height:68vh;min-height:420px}}
+
+/* ?embed=1: just the model, for the file page's cover (the file page has the title, pickers and download) */
+html.embed body{background:transparent;overflow:hidden}
+html.embed header,html.embed .fit,html.embed .chips,html.embed #info,html.embed h2,html.embed .legend,html.embed .sheet,html.embed .sheets,html.embed body>section.band~section.band,html.embed .hint{display:none!important}
+html.embed .band{padding:0}html.embed .wrap{max-width:none}html.embed .main{display:block;margin:0}
+html.embed .stage{height:100vh;gap:0}html.embed .view{flex:1;height:auto;min-height:0;border-radius:0}
+html.embed .ctl{border-radius:0;padding:4px 8px;gap:6px;flex-wrap:nowrap;font-size:13px}html.embed .ctl button{padding:6px 10px;min-height:36px;white-space:nowrap}html.embed .ctl label{flex:1;min-width:0;display:flex;gap:6px;align-items:center}html.embed .ctl input{flex:1;min-width:40px}
 </style></head><body>
 <header class="band"><div class="wrap">
   <div><a class="back" href="../">← Back to the file</a><h1>Shop Sheet Series</h1>
