@@ -21,6 +21,13 @@ Link hub, free/paid CNC file shop, private admin. PHP 8 front controller + SQLit
 - `POST /api/upload` with an API key header. New items are drafts unless `status=published`; `status=draft` takes one down. `GET /api/stats?days=30` returns the stats numbers.
 - The key is never stored in this repo. Never commit it.
 
+## Uploads from other Claude sessions
+Other sessions (David's post-to-drmadeit skill) upload work as drafts and message this session, or David pastes their note here. Give each one a final run-through before publishing:
+- files open and fit the sheet (read the DXFs back); for plywood builds, run the assembly audit on both sheet sizes and the thickness range offered
+- the 3D page loads with no errors, phone and laptop
+- cover, title and description are right; the download works
+Then publish with `status=published` and tell David what was checked and anything left out.
+
 ## State as of 2026-11-30
 - Dry rack made-to-measure is live: /files/single-sheet-modular-dry-rack
 - Shop Sheet Series: 11 designs, made-to-measure from the designer's generator v1.2 (variants/shop-<design>/), currently drafts. Sawhorses skip ply under 11/16" (load-bearing); Router Cabinet skips 25/32" and up (mid shelf hits the tray cleats, found by the assembly audit).
