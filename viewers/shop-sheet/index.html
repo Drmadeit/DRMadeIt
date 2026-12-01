@@ -61,7 +61,7 @@ ul.specs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 </style></head><body>
 <header class="band"><div class="wrap">
   <div><a class="back" href="../">← Back to the file</a><h1>Shop Sheet Series</h1>
-  <p>Ten CNC shop builds, each cut from 4×8 or 5×10 sheets. Pick a build, spin it, explode it, and check the nest it comes from. Shown for 3/4" ply and a 1/4" bit.</p></div>
+  <p>Eleven CNC shop builds, each cut from 4×8 or 5×10 sheets. Pick a build, spin it, explode it, and check the nest it comes from. Shown for 3/4" ply and a 1/4" bit.</p></div>
   <div class="seg" role="group" aria-label="Sheet size"><button id="s48" aria-pressed="true">4×8</button><button id="s510" aria-pressed="false">5×10</button></div>
 </div></header>
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -1271,6 +1271,7 @@ function sheets(){
 function chips(){
   document.getElementById('chips').innerHTML=Object.entries(names).map(([k,v])=>{const d=CATALOG.find(x=>x.key===k&&x.sheet===sheet);
    return `<button class="chip" data-k="${k}" aria-pressed="${k===key}">${esc(v)}<small>${d.qty>1?d.qty+'/sheet':d.nest.count+' sh'}</small></button>`}).join('');
+  const on=document.querySelector('#chips .chip[aria-pressed=true]');if(on){const n=on.parentNode;n.scrollLeft=on.offsetLeft-n.offsetLeft-(n.clientWidth-on.offsetWidth)/2}
 }
 function all(){chips();info();sheets();build();try{location.hash=key+'-'+(sheet==='4x8'?'4x8':'5x10')}catch(e){}}
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){key=b.dataset.k;all()}});
