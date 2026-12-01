@@ -72,9 +72,10 @@ ul.specs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 
 /* ?embed=1: just the model, for the file page's cover (the file page has the title, pickers and download) */
 html.embed body{background:transparent;overflow:hidden}
-html.embed header,html.embed .fit,html.embed .chips,html.embed #info,html.embed h2,html.embed .legend,html.embed .sheet,html.embed .sheets,html.embed body>section.band~section.band,html.embed .hint{display:none!important}
+html.embed header,html.embed .fit,html.embed #info,html.embed h2,html.embed .legend,html.embed .sheet,html.embed .sheets,html.embed body>section.band~section.band,html.embed .hint{display:none!important}
 html.embed .band{padding:0}html.embed .wrap{max-width:none}html.embed .main{display:block;margin:0}
 html.embed .stage{height:100vh;gap:0}html.embed .view{flex:1;height:auto;min-height:0;border-radius:0}
+html.embed .stage{height:calc(100vh - 48px)}html.embed .chips{height:48px;box-sizing:border-box;align-items:center;padding:6px 8px;gap:6px;margin:0}html.embed .chip{padding:6px 12px;min-height:36px;font-size:14px}/* the setups stay: they're the point of this model */
 html.embed .ctl{border-radius:0;padding:4px 8px;gap:6px;flex-wrap:nowrap;font-size:13px}html.embed .ctl button{padding:6px 10px;min-height:36px;white-space:nowrap}html.embed .ctl label{flex:1;min-width:0;display:flex;gap:6px;align-items:center}html.embed .ctl input{flex:1;min-width:40px}
 </style></head><body>
 <header class="band"><div class="wrap">
