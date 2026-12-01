@@ -23,5 +23,5 @@ Link hub, free/paid CNC file shop, private admin. PHP 8 front controller + SQLit
 
 ## State as of 2026-11-30
 - Dry rack made-to-measure is live: /files/single-sheet-modular-dry-rack
-- Shop Sheet Series: 10 designs posted as drafts with 3D pages. No DXF downloads yet.
+- Shop Sheet Series: 11 designs live, made-to-measure (variants/shop-<design>/, built from the designer's generator v1.1). Sawhorses skip ply under 11/16" (load-bearing).
 - Stats: taps on Amazon links are counted, visible at /admin/stats (Link taps). Read them with `GET /api/stats`.
