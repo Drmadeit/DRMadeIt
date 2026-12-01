@@ -26,7 +26,7 @@ $logo = setting('logo_image') !== '' ? img_url(setting('logo_image'), true) : as
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Michroma&display=swap">
 <link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
 </head>
-<body class="<?= empty($isHome) ? 'is-inner' : 'is-home' ?><?= isset($bodyClass) ? ' ' . e($bodyClass) : '' ?>">
+<body class="<?= empty($isHome) ? 'is-inner' : 'is-home' ?>">
 <?php if (empty($isHome)): ?>
 <div class="page-bg page-bg-inner" style="background-image:url('<?= e(asset('img/bg-engraved.jpg')) ?>')" aria-hidden="true"></div>
 <header class="topbar">

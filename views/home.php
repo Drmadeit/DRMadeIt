@@ -1,31 +1,31 @@
 <?php
-// Home: straight to the point. The newest file up top, then the links, videos and files.
-// Uses the same slim top bar as every other page (no big header photo).
-$feature = $homeFiles[0] ?? null;
-$moreFiles = array_slice($homeFiles, 1);
-$head = fn (string $title, string $href, string $more) => '<a class="sec-head" href="' . e($href) . '"><h2 class="sec-title">' . e($title) . '</h2><span class="sec-all">' . e($more) . '</span><span class="link-chev">' . icon('chevron', 20) . '</span></a>';
+// Default: the logo carved into a tall board stays still behind the page, and the page scrolls up over it.
+// A custom header photo from Settings uses the regular (scrolling) header instead.
+$custom = setting('hero_image') !== '';
+$logo = setting('logo_image') !== '' ? img_url(setting('logo_image'), true) : asset('img/logo.webp');
+$showLogo = setting('home_logo') === '1';
+$label = setting('site_name', 'D.R. Made It') . ' logo carved in wood';
 ?>
-<h1 class="visually-hidden"><?= e(setting('site_name', 'D.R. Made It')) ?></h1>
-<div class="front">
-
-<?php if ($feature): $free = !(int) $feature['price_cents'];
-    $blurb = trim((string) strtok((string) $feature['description'], "\n"));
-    $blurb = mb_strlen($blurb) > 150 ? rtrim(mb_substr($blurb, 0, 148)) . '…' : $blurb; ?>
-<a class="feat" href="/files/<?= e($feature['slug']) ?>">
-  <span class="feat-media">
-    <?php if ($feature['thumb']): ?><img src="<?= e(img_url($feature['thumb'])) ?>" alt="" width="800" height="600"><?php else: ?><span class="thumb-empty"><?= icon('file', 32) ?></span><?php endif; ?>
-  </span>
-  <span class="feat-body">
-    <small class="feat-tag"><?= e(price_label((int) $feature['price_cents'])) ?> · <?= e($feature['type'] === '3d' ? '3D print' : 'CNC') ?></small>
-    <b class="feat-title"><?= e($feature['title']) ?></b>
-    <?php if ($blurb !== ''): ?><span class="feat-text"><?= e($blurb) ?></span><?php endif; ?>
-    <span class="btn feat-btn"><?= $free ? 'Get it free' : 'See it' ?></span>
-  </span>
-</a>
+<?php if ($custom): ?>
+<div class="hero" style="background-image:url('<?= e(img_url(setting('hero_image'))) ?>')" role="img" aria-label="<?= e($label) ?>"></div>
+<?php else: ?>
+<div class="page-bg" style="background-image:url('<?= e(asset('img/bg-engraved.jpg')) ?>')" aria-hidden="true"></div>
+<div class="hero-space" role="img" aria-label="<?= e($label) ?>"></div>
 <?php endif; ?>
+<header class="profile<?= $showLogo ? ' has-logo' : '' ?>">
+  <?php if ($showLogo): ?><img class="profile-logo" src="<?= e($logo) ?>" alt="<?= e(setting('site_name')) ?> logo" width="124" height="124"><?php endif; ?>
+  <h1 class="profile-name<?= $showLogo ? '' : ' visually-hidden' ?>"><?= e(setting('site_name', 'D.R. Made It')) ?></h1>
+  <?php if ($bio = setting('bio')): ?><p class="profile-bio"><?= e($bio) ?></p><?php endif; ?>
+  <?php if ($socials = socials()): ?>
+  <nav class="socials" aria-label="Social">
+    <?php foreach ($socials as $s): ?>
+      <a href="<?= e($s['url']) ?>" aria-label="<?= e($s['label']) ?>" target="_blank" rel="noopener"><?= icon($s['key']) ?></a>
+    <?php endforeach; ?>
+  </nav>
+  <?php endif; ?>
+</header>
 
-<?php if ($links): ?>
-<nav class="links front-links" aria-label="Links">
+<nav class="links" aria-label="Links">
   <?php foreach ($links as $l): $href = button_href($l); $ext = is_external($href); $img = button_image($l); ?>
     <a class="link<?= $l['featured'] ? ' is-featured' : '' ?>" data-t="btn:<?= (int) $l['id'] ?>" href="<?= e($href) ?>"<?= $ext ? ' target="_blank" rel="noopener"' : '' ?>>
       <?php if ($img !== ''): ?>
@@ -37,18 +37,11 @@ $head = fn (string $title, string $href, string $more) => '<a class="sec-head" h
       <span class="link-chev"><?= icon('chevron', 20) ?></span>
     </a>
   <?php endforeach; ?>
-  <?php if ($socials = socials()): ?>
-  <span class="socials front-socials">
-    <?php foreach ($socials as $s): ?>
-      <a href="<?= e($s['url']) ?>" aria-label="<?= e($s['label']) ?>" target="_blank" rel="noopener"><?= icon($s['key']) ?></a>
-    <?php endforeach; ?>
-  </span>
-  <?php endif; ?>
 </nav>
-<?php endif; ?>
 
+<?php $head = fn (string $title, string $href, string $more) => '<a class="sec-head" href="' . e($href) . '"><h2 class="sec-title">' . e($title) . '</h2><span class="sec-all">' . e($more) . '</span><span class="link-chev">' . icon('chevron', 20) . '</span></a>'; ?>
 <?php if ($videos): ?>
-<section class="front-sec front-videos" aria-label="Latest videos">
+<section class="home-sec" aria-label="Latest videos"><div class="sec-card">
   <?= $head('Latest videos', '/videos', 'All') ?>
   <div class="thumbs thumbs-tall">
     <?php foreach ($videos as $v): ?>
@@ -58,14 +51,14 @@ $head = fn (string $title, string $href, string $more) => '<a class="sec-head" h
       </a>
     <?php endforeach; ?>
   </div>
-</section>
+</div></section>
 <?php endif; ?>
 
-<?php if ($moreFiles): ?>
-<section class="front-sec front-files" aria-label="Files">
+<?php if ($homeFiles): ?>
+<section class="home-sec" aria-label="Files"><div class="sec-card">
   <?= $head('Files', '/files', 'All') ?>
   <div class="thumbs thumbs-square">
-    <?php foreach ($moreFiles as $f): $free = !(int) $f['price_cents']; ?>
+    <?php foreach ($homeFiles as $f): $free = !(int) $f['price_cents']; ?>
       <a class="thumb" href="/files/<?= e($f['slug']) ?>">
         <span class="thumb-media">
           <?php if ($f['thumb']): ?><img src="<?= e(img_url($f['thumb'], true)) ?>" alt="" loading="lazy" width="320" height="320"><?php else: ?><span class="thumb-empty"><?= icon('file', 26) ?></span><?php endif; ?>
@@ -74,7 +67,6 @@ $head = fn (string $title, string $href, string $more) => '<a class="sec-head" h
       </a>
     <?php endforeach; ?>
   </div>
-</section>
+</div></section>
 <?php endif; ?>
 
-</div>
