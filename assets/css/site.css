@@ -460,3 +460,37 @@ html { overflow-x: clip; } /* nothing may ever push the page sideways */
 .fit-pick select { font: inherit; font-size: 15px; min-height: 44px; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; width: 100%; }
 .fit-pick .fine { grid-column: 1 / -1; margin: 0; }
 .fit-pick label:first-child { grid-column: 1 / -1; }
+
+/* ================= Home: straight to the point ================= */
+.is-front .page-bg-inner { display: none; }               /* no photo behind the home page */
+.is-front main { background: var(--bg); }
+.front { padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+.feat { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; text-decoration: none; color: inherit; }
+.feat-media { display: block; aspect-ratio: 4 / 3; background: #fff; }
+.feat-media img { width: 100%; height: 100%; object-fit: contain; display: block; } /* the whole build, never cropped */
+.feat-body { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; }
+.feat-tag { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--red); }
+.feat-title { font-size: 20px; font-weight: 600; line-height: 1.25; }
+.feat-text { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.feat-btn { margin-top: 6px; width: 100%; }
+.feat:hover .feat-btn { background: var(--red-dark); }
+.front-links { padding: 0; }
+.front-socials { justify-content: center; }
+.front-sec { display: flex; flex-direction: column; gap: 6px; }
+.front-sec .sec-head { padding-left: 2px; }
+.front .thumbs > :nth-child(n+4) { display: none; } /* phones: three of each */
+.front-files .thumb-media { aspect-ratio: 1; }
+
+@media (min-width: 900px) {
+  .front { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 24px; padding: 28px 40px 48px; align-items: start; }
+  .feat { flex-direction: row; }
+  .feat-media { flex: 1.35; aspect-ratio: auto; min-height: 340px; }
+  .feat-body { flex: 1; padding: 28px 24px; justify-content: center; gap: 10px; }
+  .feat-title { font-size: 26px; }
+  .feat-text { font-size: 15px; }
+  .feat-btn { margin-top: 10px; }
+  .front-sec { grid-column: 1 / -1; }
+  .front .thumbs > :nth-child(n+4) { display: flex; }
+  .front-videos .thumbs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .front-files .thumbs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+}

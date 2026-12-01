@@ -68,10 +68,10 @@ $q = function (string $sql, array $args = []): PDOStatement {
 if ($path === '/') {
     render('home', [
         'links' => buttons_in('home'),
-        'videos' => setting('videos_on_home') === '1' ? videos_for_site(3) : [],
+        'videos' => setting('videos_on_home') === '1' ? videos_for_site(5) : [],
         'homeFiles' => setting('files_on_home') === '1' ? $q("SELECT f.*, (SELECT image FROM file_images i WHERE i.file_id = f.id ORDER BY sort_order, id LIMIT 1) thumb
-            FROM files f WHERE status = 'published' ORDER BY featured DESC, sort_order, id LIMIT 3")->fetchAll() : [],
-        'isHome' => true,
+            FROM files f WHERE status = 'published' ORDER BY featured DESC, sort_order, id LIMIT 7")->fetchAll() : [],
+        'bodyClass' => 'is-front',
     ]);
 
 // ---- Tool lists are gone (they became buttons); old /tools/<list> addresses forward via redirects ----
