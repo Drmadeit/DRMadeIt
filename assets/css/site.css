@@ -460,3 +460,26 @@ html { overflow-x: clip; } /* nothing may ever push the page sideways */
 .fit-pick select { font: inherit; font-size: 15px; min-height: 44px; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; width: 100%; }
 .fit-pick .fine { grid-column: 1 / -1; margin: 0; }
 .fit-pick label:first-child { grid-column: 1 / -1; }
+
+/* ================= Home: buttons first ================= */
+.is-front .page-bg-inner { display: none; }               /* no photo behind the home page */
+.is-front main { background: var(--bg); }
+.front { padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 16px; }
+.front-links { padding: 0; }
+.link-popular { border: 2px solid var(--red); padding: 5px; }
+.link-popular .link-thumb { background: #fff; object-fit: cover; }
+.link-popular .link-title { display: flex; flex-direction: column; line-height: 1.3; }
+.link-popular .link-title small { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--red-dark); }
+.front-sec { display: flex; flex-direction: column; gap: 6px; }
+.front-sec .sec-head { padding-left: 2px; }
+.front-files .thumb-media { aspect-ratio: 1; }
+.front .thumbs > :nth-child(n+4) { display: none; } /* phones: three of each */
+.front-socials { padding-top: 4px; }
+
+@media (min-width: 900px) {
+  .front { padding: 28px 40px 48px; gap: 28px; }
+  .front-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .front .thumbs > :nth-child(n+4) { display: flex; }
+  .front-videos .thumbs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .front-files .thumbs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+}
