@@ -27,6 +27,8 @@ Other sessions (David's post-to-drmadeit skill) upload work as drafts and messag
 - the 3D page loads with no errors, phone and laptop
 - cover, title and description are right; the download works
 Then publish with `status=published` and tell David what was checked and anything left out.
+- `GET /api/review` lists what's waiting. A failed upload: leave it a draft and send `review=done`.
+- Live files refuse changes unless `live_edit=1` (only this session sends it). Other sessions send changes to a live file as a draft named `<slug>-update` with notes; apply it to the live file after the check, then delete or keep the draft as David prefers.
 
 ## State as of 2026-11-30
 - Dry rack made-to-measure is live: /files/single-sheet-modular-dry-rack

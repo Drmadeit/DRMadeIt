@@ -59,6 +59,12 @@ function api_upload(): array
         $st->execute([(int) $p('id'), strtolower($p('slug'))]);
         $file = $st->fetch() ?: throw new RuntimeException('No file with that id/slug. GET /api/files lists them.');
     }
+    // A live file changes only through the site session's final check. Other sessions send their change as a
+    // draft (it lands in the review queue) and the site session applies it. The site session passes live_edit=1.
+    if ($file && $file['status'] === 'published' && $p('live_edit') !== '1') {
+        throw new RuntimeException('"' . $file['title'] . '" is live, so changes to it go through review. Upload your change as a new draft '
+            . '(no slug; slug_word=' . $file['slug'] . '-update) and say in notes what it changes on ' . $file['slug'] . '. David\'s site session will check it and apply it.');
+    }
     $changes = [];
     $set = function (string $col, $val) use (&$changes) { $changes[$col] = $val; };
     foreach (['title', 'description', 'notes', 'formats'] as $k) {
