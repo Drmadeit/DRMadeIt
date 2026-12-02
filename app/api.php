@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /**
  * Upload door for Claude (or any script you trust): add or update files without the admin.
- *   GET  /api/files   -> list of your file items (id, title, slug, status)
+ *   GET  /api/files   -> list of your file items (id, title, slug, status, review)
+ *   GET  /api/review  -> just the ones waiting for the final check (review = waiting)
  *   GET  /api/stats   -> the Stats screen as numbers (?days=7, 30, or 0 for all time). Counts only, no email addresses.
  *   POST /api/upload  -> add a file item (a draft unless status=published), or update one (id=… or slug=…)
  *                        status=published / status=draft puts it live or takes it down.
@@ -30,7 +31,9 @@ function api_route(string $path, string $method): bool
     try {
         $out = match (true) {
             $path === '/api/files' && $method === 'GET' => ['ok' => true, 'files' => db()->query(
-                "SELECT id, title, slug, type, status, viewer, makerworld_url, '" . base_url() . "/files/' || slug AS url FROM files ORDER BY id")->fetchAll()],
+                "SELECT id, title, slug, type, status, review, viewer, variants, makerworld_url, '" . base_url() . "/files/' || slug AS url FROM files ORDER BY id")->fetchAll()],
+            $path === '/api/review' && $method === 'GET' => ['ok' => true, 'waiting' => db()->query(
+                "SELECT id, title, slug, type, status, viewer, variants, notes, '" . base_url() . "/files/' || slug AS url FROM files WHERE review = 'waiting' ORDER BY id")->fetchAll()],
             $path === '/api/stats' && $method === 'GET' => ['ok' => true, 'days' => ($d = max(0, min(3650, (int) ($_GET['days'] ?? 30))))] + stats_report($d),
             $path === '/api/upload' && $method === 'POST' => api_upload(),
             default => null,
@@ -41,7 +44,7 @@ function api_route(string $path, string $method): bool
     }
     if ($out === null) {
         http_response_code(404);
-        $out = ['ok' => false, 'error' => 'Use GET /api/files, GET /api/stats or POST /api/upload.'];
+        $out = ['ok' => false, 'error' => 'Use GET /api/files, GET /api/review, GET /api/stats or POST /api/upload.'];
     }
     echo json_encode($out, JSON_UNESCAPED_SLASHES);
     return true;
@@ -96,6 +99,12 @@ function api_upload(): array
     if (in_array($p('status'), ['published', 'draft'], true)) {
         $set('status', $p('status'));
     }
+    // Review queue: a draft upload waits for the final check; publishing (or review=done) clears it
+    if ($p('review') === 'done' || $p('status') === 'published') {
+        $set('review', '');
+    } elseif ($p('review') === 'waiting' || ($p('status') !== 'draft' && $changes && (!$file || $file['status'] !== 'published'))) {
+        $set('review', 'waiting');
+    }
     if (!$file) {
         $title = $changes['title'] ?? '';
         if ($title === '') {
@@ -131,7 +140,7 @@ function api_upload(): array
             $photos++;
         }
     }
-    $st = db()->prepare('SELECT id, title, slug, status, viewer FROM files WHERE id = ?');
+    $st = db()->prepare('SELECT id, title, slug, status, review, viewer FROM files WHERE id = ?');
     $st->execute([$id]);
     $row = $st->fetch();
     return ['ok' => true, 'created' => !$file, 'file' => $row, 'photos_added' => $photos,

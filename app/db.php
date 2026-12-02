@@ -316,6 +316,10 @@ function migrate(PDO $pdo): void
             $pdo->exec("ALTER TABLE downloads ADD COLUMN variant TEXT NOT NULL DEFAULT ''");
             $pdo->exec("UPDATE files SET variants = 'dry-rack' WHERE slug = 'single-sheet-modular-dry-rack'");
         },
+        22 => function (PDO $pdo): void {
+            // Review queue: work uploaded by other Claude sessions waits here for the site session's final check
+            $pdo->exec("ALTER TABLE files ADD COLUMN review TEXT NOT NULL DEFAULT ''");
+        },
     ];
     foreach ($migrations as $v => $fn) {
         if ($v > $version) {
