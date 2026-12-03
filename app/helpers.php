@@ -181,6 +181,23 @@ function asset(string $path): string
     return '/assets/' . $path . '?v=' . $v;
 }
 
+/** The site's version: when its code last changed (a deploy changes it on its own). Like 26.12.03.1452 */
+function site_version(): string
+{
+    static $v = null;
+    if ($v === null) {
+        $t = filemtime(ROOT . '/index.php');
+        foreach (['app', 'views', 'assets'] as $dir) {
+            $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(ROOT . '/' . $dir, FilesystemIterator::SKIP_DOTS));
+            foreach ($it as $f) {
+                $t = max($t, $f->getMTime());
+            }
+        }
+        $v = date('y.m.d.Hi', $t);
+    }
+    return $v;
+}
+
 function socials(): array
 {
     $defs = [

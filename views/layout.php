@@ -5,7 +5,7 @@ $desc = $description ?? setting('bio');
 $ogImage = isset($ogImage) && $ogImage !== '' ? (preg_match('#^https?://#', $ogImage) ? $ogImage : base_url() . $ogImage) : base_url() . '/assets/img/og.jpg';
 $logo = setting('logo_image') !== '' ? img_url(setting('logo_image'), true) : asset('img/logo.webp');
 ?><!doctype html>
-<html lang="en">
+<html lang="en" data-v="<?= e(site_version()) ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -56,7 +56,9 @@ $logo = setting('logo_image') !== '' ? img_url(setting('logo_image'), true) : as
   <?php endif; ?>
   <?php if ($t = setting('footer_text')): ?><p><?= e($t) ?></p><?php endif; ?>
   <p>© <?= date('Y') ?> <?= e($siteName) ?></p>
+  <p class="site-version">Version <?= e(site_version()) ?></p>
 </footer>
 <script src="<?= e(asset('js/stats.js')) ?>" defer></script>
+<script src="<?= e(asset('js/version.js')) ?>" defer></script>
 </body>
 </html>

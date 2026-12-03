@@ -15,6 +15,7 @@ Link hub, free/paid CNC file shop, private admin. PHP 8 front controller + SQLit
 - `index.php` routes; `app/` logic (`shop.php` downloads, `api.php` upload API, `db.php` migrations, `variants.php`, `emaillist.php`, `stats.php`); `views/` templates; `assets/` css/js.
 - `viewers/<name>/index.html`: 3D viewer pages, served at `/files/<slug>/3d/`. A file's viewer may be `name#design` (e.g. `shop-sheet#router-table-4x8`).
 - `variants/<set>/`: made-to-measure sizes of one file. The dry rack has 187 (plywood x bit x rack width); combos that don't nest on a 4x8 are left out and greyed out in the pickers.
+- Version (footer) = when the code last changed, made automatically from file times on deploy. `/version` returns it; `assets/js/version.js` reloads open pages when it changes (asks instead if they've typed in a form).
 - `.htaccess` blocks app, views, viewers, variants, and .md/.json/.sqlite from the web.
 
 ## Posting files

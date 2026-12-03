@@ -54,6 +54,13 @@ if (str_starts_with($path, '/api/')) {
     exit;
 }
 
+if ($path === '/version') { // open pages ask this to notice a new version and reload
+    header('Content-Type: application/json');
+    header('Cache-Control: no-store');
+    echo json_encode(['v' => site_version()]);
+    exit;
+}
+
 if (preg_match('#^/media/([^/]+)$#', $path, $m)) {
     serve_media($m[1]);
 }
