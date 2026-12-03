@@ -685,3 +685,9 @@ html { background: var(--bg); }
 .h-head { writing-mode: vertical-rl; transform: rotate(180deg); flex-direction: row-reverse; justify-content: space-between; align-items: center; margin: 0; }
 .h-head .h-all { padding: 0 8px; }
 @media (min-width: 900px) { .h-sec { column-gap: 16px; } }
+/* Link rows: on phone and tablet they don't exist (links flow as before); on laptop each row shares one third of the height */
+.h-row { display: contents; }
+@media (min-width: 900px) {
+  .h-row { display: flex; gap: 8px; flex: 1; min-height: 0; }
+  .h-row .h-link { flex: 1 1 0; min-width: 0; }
+}

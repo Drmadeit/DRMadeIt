@@ -43,14 +43,19 @@ $head = fn (string $title, string $href, string $more) => '<div class="h-head"><
     </a>
   <?php endif; ?>
 
+  <?php // Laptop: always 3 rows, as tall as the popular card. Past 3 links, rows split (first rows first): 4 = 2+1+1, 5 = 2+2+1, 6 = 2+2+2
+  $n = count($links); $rowSizes = $n <= 3 ? array_fill(0, $n, 1) : array_map(fn ($r) => intdiv($n, 3) + ($r < $n % 3 ? 1 : 0), [0, 1, 2]);
+  $rows = []; $at = 0; foreach ($rowSizes as $size) { $rows[] = array_slice($links, $at, $size); $at += $size; } ?>
   <nav class="h-links" aria-label="Links">
-    <?php foreach ($links as $l): $href = button_href($l); $ext = is_external($href); $img = button_image($l); ?>
+    <?php foreach ($rows as $row): ?><div class="h-row">
+    <?php foreach ($row as $l): $href = button_href($l); $ext = is_external($href); $img = button_image($l); ?>
       <a class="h-link" data-t="btn:<?= (int) $l['id'] ?>" href="<?= e($href) ?>"<?= $ext ? ' target="_blank" rel="noopener"' : '' ?>>
         <?php if ($img !== ''): ?><img class="h-sq" src="<?= e($img) ?>" alt="" loading="lazy"><?php else: ?><span class="h-sq h-sq-edge"><?= icon($l['icon'] ?: ($l['kind'] === 'folder' ? 'folder' : 'link'), 20) ?></span><?php endif; ?>
         <span><?= e($l['title']) ?></span>
         <span class="h-chev"><?= icon('chevron', 18) ?></span>
       </a>
     <?php endforeach; ?>
+    </div><?php endforeach; ?>
   </nav>
 </div>
 
