@@ -30,7 +30,7 @@ Then publish with `status=published` and tell David what was checked and anythin
 - `GET /api/review` lists what's waiting. A failed upload: leave it a draft and send `review=done`.
 - Live files refuse changes unless `live_edit=1` (only this session sends it). Other sessions send changes to a live file as a draft named `<slug>-update` with notes; apply it to the live file after the check, then delete or keep the draft as David prefers.
 
-## State as of 2026-11-30
+## State as of 2026-12-03
 - Dry rack made-to-measure is live: /files/single-sheet-modular-dry-rack
-- Shop Sheet Series: 11 designs from the designer's generator v1.4 (variants/shop-<design>/), currently drafts. Sawhorses skip ply under 11/16" (load-bearing); Router Cabinet skips 25/32" and up (mid shelf hits the tray cleats; still in v1.4). Hoods: 46/64-49/64 + 18/19mm, 1/4" bit only (each hood run nests for minutes); their zips add the cleat NC, air check and skin patterns.
+- Shop Sheet Series: 11 designs from the designer's generator v1.4.1 (variants/shop-<design>/), currently drafts. Sawhorses and Folding skip ply under 11/16" (load-bearing). Router Cabinet offers every thickness (v1.4.1 fixed the mid shelf at 25/32"+). Hoods: every thickness, 1/4" bit only; their zips add the cleat NC, air check and skin patterns. Router Table 4x8 fits 5 of 6 trays (6th from scrap, by design).
 - Stats: taps on Amazon links are counted, visible at /admin/stats (Link taps). Read them with `GET /api/stats`.
