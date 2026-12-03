@@ -673,3 +673,15 @@ html { background: var(--bg); }
   .topbar-brand .topbar-tag { display: block; margin-left: auto; text-align: right; }
 }
 .half-gap { word-spacing: -.12em; }
+/* Home on laptop: the links stack in one column, as tall as the popular card */
+@media (min-width: 900px) {
+  .h-top { align-items: stretch; }
+  .h-links { display: flex; flex-direction: column; gap: 8px; }
+  .h-link { flex: 1; min-height: 0; height: auto; }
+  .h-link:last-child:nth-child(odd) { grid-column: auto; }
+}
+/* Section titles run up the left side (turn the screen clockwise to read them) */
+.h-sec { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: stretch; }
+.h-head { writing-mode: vertical-rl; transform: rotate(180deg); flex-direction: row-reverse; justify-content: space-between; align-items: center; margin: 0; }
+.h-head .h-all { padding: 0 8px; }
+@media (min-width: 900px) { .h-sec { column-gap: 16px; } }
