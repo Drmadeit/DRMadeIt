@@ -33,7 +33,7 @@ $logo = setting('logo_image') !== '' ? img_url(setting('logo_image'), true) : as
 <header class="topbar">
   <a class="topbar-brand" href="/">
     <img src="<?= e($logo) ?>" alt="" width="40" height="40">
-    <span><?= e($siteName) ?></span>
+    <span><?= str_replace('. ', '.<span class="half-gap"> </span>', e($siteName)) /* half the space after "D.R." */ ?></span>
     <span class="topbar-tag"><?= e(setting('tagline', 'Clean af boi')) ?></span>
   </a>
   <?php $topNav = ['/files' => 'Files', '/videos' => 'Videos', '/toolbox' => 'Toolbox'] + (live_button('about') ? ['/about' => 'About'] : []);

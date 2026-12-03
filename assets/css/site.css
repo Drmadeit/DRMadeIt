@@ -672,3 +672,4 @@ html { background: var(--bg); }
 @media (max-width: 899px) {
   .topbar-brand .topbar-tag { display: block; margin-left: auto; text-align: right; }
 }
+.half-gap { word-spacing: -.12em; }
