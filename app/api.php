@@ -67,7 +67,7 @@ function api_upload(): array
     }
     $changes = [];
     $set = function (string $col, $val) use (&$changes) { $changes[$col] = $val; };
-    foreach (['title', 'description', 'notes', 'formats'] as $k) {
+    foreach (['title', 'description', 'notes', 'formats', 'stats'] as $k) {
         if (isset($_POST[$k])) {
             $set($k, $p($k));
         }

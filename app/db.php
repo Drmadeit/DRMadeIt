@@ -320,6 +320,11 @@ function migrate(PDO $pdo): void
             // Review queue: work uploaded by other Claude sessions waits here for the site session's final check
             $pdo->exec("ALTER TABLE files ADD COLUMN review TEXT NOT NULL DEFAULT ''");
         },
+        23 => function (PDO $pdo): void {
+            // The numbers under a file's name on the home page: one "number|label" per line, first one in orange
+            $pdo->exec("ALTER TABLE files ADD COLUMN stats TEXT NOT NULL DEFAULT ''");
+            $pdo->exec("UPDATE files SET stats = '1|sheet of 3/4\" ply' || char(10) || '20|drying levels' || char(10) || '187|sizes to fit' WHERE slug = 'single-sheet-modular-dry-rack'");
+        },
     ];
     foreach ($migrations as $v => $fn) {
         if ($v > $version) {

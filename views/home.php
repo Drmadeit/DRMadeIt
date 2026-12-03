@@ -1,60 +1,87 @@
 <?php
-// Home: buttons first. "Most popular" (the file with the most downloads) leads the buttons,
-// then the link buttons from the admin, then videos and files. Same slim top bar as every page.
-$head = fn (string $title, string $href, string $more) => '<a class="sec-head" href="' . e($href) . '"><h2 class="sec-title">' . e($title) . '</h2><span class="sec-all">' . e($more) . '</span><span class="link-chev">' . icon('chevron', 20) . '</span></a>';
+// Home: the most popular file as one compact card (picture, name, its numbers), the links beside it,
+// then files and videos. Orange is the accent only: the first number, the label, one button.
+$stats = [];
+if ($popular) {
+    foreach (preg_split('/\R/', trim((string) ($popular['stats'] ?? ''))) as $line) {
+        if (str_contains($line, '|')) {
+            [$n, $label] = array_map('trim', explode('|', $line, 2));
+            $stats[] = [$n, $label];
+        }
+    }
+}
+$fileCount = (int) db()->query("SELECT COUNT(*) FROM files WHERE status = 'published'")->fetchColumn();
+$head = fn (string $title, string $href, string $more) => '<div class="h-head"><h2 class="h-title">' . e($title) . '</h2><a class="h-all" href="' . e($href) . '">' . e($more) . ' ›</a></div>';
 ?>
 <h1 class="visually-hidden"><?= e(setting('site_name', 'D.R. Made It')) ?></h1>
-<div class="front">
+<div class="h-front">
 
-<nav class="links front-links" aria-label="Links">
+<div class="h-top">
   <?php if ($popular): ?>
-    <a class="link link-popular" href="/files/<?= e($popular['slug']) ?>">
-      <?php if ($popular['thumb']): ?>
-        <img class="link-thumb" src="<?= e(img_url($popular['thumb'], true)) ?>" alt="" width="52" height="52">
-      <?php else: ?>
-        <span class="link-thumb link-icon"><?= icon('file', 26) ?></span>
+    <a class="h-pop" href="/files/<?= e($popular['slug']) ?>">
+      <span class="h-pop-pic">
+        <?php if ($popular['thumb']): ?><img src="<?= e(img_url($popular['thumb'], true)) ?>" alt="" width="200" height="200"><?php else: ?><?= icon('file', 32) ?><?php endif; ?>
+      </span>
+      <span class="h-pop-body">
+        <span class="h-eyebrow">Most popular · <?= e(price_label((int) $popular['price_cents'])) ?> <?= $popular['type'] === '3d' ? '3D print' : 'CNC' ?> file</span>
+        <span class="h-pop-title"><?= e($popular['title']) ?></span>
+        <?php if ($stats): ?>
+          <span class="h-stats">
+            <?php foreach ($stats as $i => [$n, $label]): ?>
+              <span><b<?= $i === 0 ? ' class="acc"' : '' ?>><?= e($n) ?></b><small><?= e($label) ?></small></span>
+            <?php endforeach; ?>
+          </span>
+        <?php endif; ?>
+        <span class="h-go">Get the <?= (int) $popular['price_cents'] ? '' : 'free ' ?>file</span>
+      </span>
+      <?php if ($stats): /* phones: the numbers get their own row under the picture */ ?>
+        <span class="h-stats" aria-hidden="true">
+          <?php foreach ($stats as $i => [$n, $label]): ?>
+            <span><b<?= $i === 0 ? ' class="acc"' : '' ?>><?= e($n) ?></b><small><?= e($label) ?></small></span>
+          <?php endforeach; ?>
+        </span>
       <?php endif; ?>
-      <span class="link-title"><small>Most popular</small><?= e($popular['title']) ?></span>
-      <span class="link-chev"><?= icon('chevron', 20) ?></span>
     </a>
   <?php endif; ?>
-  <?php foreach ($links as $l): $href = button_href($l); $ext = is_external($href); $img = button_image($l); ?>
-    <a class="link<?= $l['featured'] ? ' is-featured' : '' ?>" data-t="btn:<?= (int) $l['id'] ?>" href="<?= e($href) ?>"<?= $ext ? ' target="_blank" rel="noopener"' : '' ?>>
-      <?php if ($img !== ''): ?>
-        <img class="link-thumb" src="<?= e($img) ?>" alt="" width="52" height="52" loading="lazy">
-      <?php else: ?>
-        <span class="link-thumb link-icon"><?= icon($l['icon'] ?: ($l['kind'] === 'folder' ? 'folder' : 'link'), 26) ?></span>
-      <?php endif; ?>
-      <span class="link-title"><?= e($l['title']) ?></span>
-      <span class="link-chev"><?= icon('chevron', 20) ?></span>
-    </a>
-  <?php endforeach; ?>
-</nav>
 
-<?php if ($videos): ?>
-<section class="front-sec front-videos" aria-label="Latest videos">
-  <?= $head('Latest videos', '/videos', 'All') ?>
-  <div class="thumbs thumbs-tall">
-    <?php foreach ($videos as $v): ?>
-      <a class="thumb" href="https://www.youtube.com/watch?v=<?= e($v['id']) ?>" target="_blank" rel="noopener">
-        <span class="thumb-crop"><img src="<?= e(youtube_thumb($v['id'])) ?>" alt="" loading="lazy" width="320" height="180">
-          <span class="thumb-bar"><span><?= e($v['title']) ?></span></span></span>
+  <nav class="h-links" aria-label="Links">
+    <a class="h-link" href="/files"><span class="h-sq h-sq-ply"></span><span>Files<small><?= $fileCount ?> CNC and 3D print files</small></span><span class="h-chev"><?= icon('chevron', 18) ?></span></a>
+    <?php if ($videos): ?>
+      <a class="h-link" href="/videos"><img class="h-sq" src="<?= e(youtube_thumb($videos[0]['id'])) ?>" alt=""><span>Videos<small>Shop builds</small></span><span class="h-chev"><?= icon('chevron', 18) ?></span></a>
+    <?php endif; ?>
+    <?php foreach ($links as $l): $href = button_href($l); $ext = is_external($href); $img = button_image($l); ?>
+      <a class="h-link" data-t="btn:<?= (int) $l['id'] ?>" href="<?= e($href) ?>"<?= $ext ? ' target="_blank" rel="noopener"' : '' ?>>
+        <?php if ($img !== ''): ?><img class="h-sq" src="<?= e($img) ?>" alt="" loading="lazy"><?php else: ?><span class="h-sq h-sq-edge"><?= icon($l['icon'] ?: ($l['kind'] === 'folder' ? 'folder' : 'link'), 20) ?></span><?php endif; ?>
+        <span><?= e($l['title']) ?></span>
+        <span class="h-chev"><?= icon('chevron', 18) ?></span>
+      </a>
+    <?php endforeach; ?>
+  </nav>
+</div>
+
+<?php if ($homeFiles): ?>
+<section class="h-sec" aria-label="Files">
+  <?= $head('Files', '/files', 'All files') ?>
+  <div class="h-files">
+    <?php foreach ($homeFiles as $f): ?>
+      <a class="h-tile" href="/files/<?= e($f['slug']) ?>">
+        <?php if ($f['thumb']): ?><img src="<?= e(img_url($f['thumb'], true)) ?>" alt="" loading="lazy" width="320" height="320"><?php else: ?><span class="h-empty"><?= icon('file', 26) ?></span><?php endif; ?>
+        <small><?= e($f['type'] === '3d' ? '3D print' : 'CNC') ?> · <?= e(price_label((int) $f['price_cents'])) ?></small>
+        <b><?= e($f['title']) ?></b>
       </a>
     <?php endforeach; ?>
   </div>
 </section>
 <?php endif; ?>
 
-<?php if ($homeFiles): ?>
-<section class="front-sec front-files" aria-label="Files">
-  <?= $head('Files', '/files', 'All') ?>
-  <div class="thumbs thumbs-square">
-    <?php foreach ($homeFiles as $f): $free = !(int) $f['price_cents']; ?>
-      <a class="thumb" href="/files/<?= e($f['slug']) ?>">
-        <span class="thumb-media">
-          <?php if ($f['thumb']): ?><img src="<?= e(img_url($f['thumb'], true)) ?>" alt="" loading="lazy" width="320" height="320"><?php else: ?><span class="thumb-empty"><?= icon('file', 26) ?></span><?php endif; ?>
-          <span class="thumb-bar"><small class="thumb-tag<?= $free ? '' : ' is-paid' ?>"><?= e(price_label((int) $f['price_cents'])) ?> · <?= e($f['type'] === '3d' ? '3D' : 'CNC') ?></small><span><?= e($f['title']) ?></span></span>
-        </span>
+<?php if ($videos): ?>
+<section class="h-sec" aria-label="Latest videos">
+  <?= $head('Latest videos', '/videos', 'All videos') ?>
+  <div class="h-vids">
+    <?php foreach ($videos as $v): ?>
+      <a class="h-vid" href="https://www.youtube.com/watch?v=<?= e($v['id']) ?>" target="_blank" rel="noopener">
+        <span class="h-vid-pic"><img src="<?= e(youtube_thumb($v['id'])) ?>" alt="" loading="lazy" width="320" height="180"></span>
+        <b><?= e($v['title']) ?></b>
       </a>
     <?php endforeach; ?>
   </div>
@@ -62,7 +89,7 @@ $head = fn (string $title, string $href, string $more) => '<a class="sec-head" h
 <?php endif; ?>
 
 <?php if ($socials = socials()): ?>
-<nav class="socials front-socials" aria-label="Social">
+<nav class="socials h-socials" aria-label="Social">
   <?php foreach ($socials as $s): ?>
     <a href="<?= e($s['url']) ?>" aria-label="<?= e($s['label']) ?>" target="_blank" rel="noopener"><?= icon($s['key']) ?></a>
   <?php endforeach; ?>

@@ -18,12 +18,13 @@ $logo = setting('logo_image') !== '' ? img_url(setting('logo_image'), true) : as
 <meta property="og:image" content="<?= e($ogImage) ?>">
 <meta property="og:url" content="<?= e(base_url() . strtok($_SERVER['REQUEST_URI'] ?? '/', '?')) ?>">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fafaf9">
+<meta name="theme-color" content="#141414">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="<?= e($logo) ?>">
 <link rel="apple-touch-icon" href="<?= e($logo) ?>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Michroma&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
 </head>
 <body class="<?= empty($isHome) ? 'is-inner' : 'is-home' ?><?= isset($bodyClass) ? ' ' . e($bodyClass) : '' ?>">
