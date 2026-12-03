@@ -102,6 +102,9 @@ $embed = $file['video_url'] ? youtube_embed_url($file['video_url']) : null;
     <a class="btn btn-wide<?= $mw ? ' btn-outline' : '' ?>" href="<?= e($file['buy_url']) ?>" target="_blank" rel="noopener">Buy for <?= e(price_label((int) $file['price_cents'])) ?></a>
   <?php endif; ?>
 
+  </div>
+
+  <div class="file-more">
   <?php if ($file['description']): ?><div class="prose"><?= paragraphs($file['description']) ?></div><?php endif; ?>
 
   <dl class="specs">

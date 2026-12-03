@@ -10,7 +10,6 @@ if ($popular) {
         }
     }
 }
-$fileCount = (int) db()->query("SELECT COUNT(*) FROM files WHERE status = 'published'")->fetchColumn();
 $head = fn (string $title, string $href, string $more) => '<div class="h-head"><h2 class="h-title">' . e($title) . '</h2><a class="h-all" href="' . e($href) . '">' . e($more) . ' ›</a></div>';
 ?>
 <h1 class="visually-hidden"><?= e(setting('site_name', 'D.R. Made It')) ?></h1>
@@ -45,10 +44,6 @@ $head = fn (string $title, string $href, string $more) => '<div class="h-head"><
   <?php endif; ?>
 
   <nav class="h-links" aria-label="Links">
-    <a class="h-link" href="/files"><span class="h-sq h-sq-ply"></span><span>Files<small><?= $fileCount ?> CNC and 3D print files</small></span><span class="h-chev"><?= icon('chevron', 18) ?></span></a>
-    <?php if ($videos): ?>
-      <a class="h-link" href="/videos"><img class="h-sq" src="<?= e(youtube_thumb($videos[0]['id'])) ?>" alt=""><span>Videos<small>Shop builds</small></span><span class="h-chev"><?= icon('chevron', 18) ?></span></a>
-    <?php endif; ?>
     <?php foreach ($links as $l): $href = button_href($l); $ext = is_external($href); $img = button_image($l); ?>
       <a class="h-link" data-t="btn:<?= (int) $l['id'] ?>" href="<?= e($href) ?>"<?= $ext ? ' target="_blank" rel="noopener"' : '' ?>>
         <?php if ($img !== ''): ?><img class="h-sq" src="<?= e($img) ?>" alt="" loading="lazy"><?php else: ?><span class="h-sq h-sq-edge"><?= icon($l['icon'] ?: ($l['kind'] === 'folder' ? 'folder' : 'link'), 20) ?></span><?php endif; ?>

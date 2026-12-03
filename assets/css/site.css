@@ -638,3 +638,22 @@ body { background: var(--bg); color: var(--ink); }
 }
 @media (min-width: 900px) { .h-link:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 html { background: var(--bg); }
+
+/* Review fixes (Dec 2026) */
+/* File page: description goes under the photos on laptop, download box stays on the right */
+@media (min-width: 900px) {
+  .file-layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "media info" "more info"; }
+  .file-media { grid-area: media; position: static; }
+  .file-info { grid-area: info; position: sticky; top: 20px; }
+  .file-more { grid-area: more; }
+  .file-more > :first-child { margin-top: 0; }
+}
+/* Bigger tap areas without changing the look */
+.crumb { padding: 12px 0; margin-bottom: -2px; }
+.prose a { padding: 12px 0; }
+/* Tablet: links two across */
+@media (min-width: 640px) and (max-width: 899px) {
+  .h-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .h-link { min-height: 0; height: 100%; }
+  .h-link:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
