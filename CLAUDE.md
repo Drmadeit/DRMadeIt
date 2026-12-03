@@ -32,5 +32,5 @@ Then publish with `status=published` and tell David what was checked and anythin
 
 ## State as of 2026-12-03
 - Dry rack made-to-measure is live: /files/single-sheet-modular-dry-rack
-- Shop Sheet Series: 11 designs from the designer's generator v1.4.1 (variants/shop-<design>/), currently drafts. Sawhorses and Folding skip ply under 11/16" (load-bearing). Router Cabinet offers every thickness (v1.4.1 fixed the mid shelf at 25/32"+). Hoods: every thickness, 1/4" bit only; their zips add the cleat NC, air check and skin patterns. Router Table 4x8 fits 5 of 6 trays (6th from scrap, by design).
+- Shop Sheet Series: 11 designs from the designer's generator v1.4.1 (variants/shop-<design>/), currently drafts. Sawhorses and Folding start at 45/64" (thinner is skipped; load-bearing). Router Cabinet offers every thickness (v1.4.1 fixed the mid shelf at 25/32"+). Hoods: every thickness, 1/4" bit only; their zips add the cleat NC, air check and skin patterns. Router Table 4x8 fits 5 of 6 trays (6th from scrap, by design).
 - Stats: taps on Amazon links are counted, visible at /admin/stats (Link taps). Read them with `GET /api/stats`.
