@@ -657,3 +657,10 @@ html { background: var(--bg); }
   .h-link { min-height: 0; height: 100%; }
   .h-link:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+/* Phone header: name on the left, logo in the middle, menu centered */
+@media (max-width: 899px) {
+  .topbar-brand { position: relative; width: 100%; min-height: 56px; }
+  .topbar-brand img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .top-nav a:first-child { margin-left: auto; }
+  .top-nav a:last-child { margin-right: auto; }
+}
