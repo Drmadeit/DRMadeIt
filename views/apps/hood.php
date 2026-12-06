@@ -10,7 +10,7 @@ $chip = fn (string $name, string $label, string $default) => '<button type="butt
   </section>
 
   <section class="fields">
-    <?= app_choice('sides', 'Sides that taper', ['3' => '3 (back is a wall)', '4' => 'All 4'], '3') ?>
+    <?= app_choice('sides', 'How many sides of your box slope?', ['3' => '3 (back is on a wall)', '4' => 'All 4'], '3') ?>
   </section>
 
   <div class="sh" id="hood-shape">
