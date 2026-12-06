@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><style>:root{--bg:#f6f4ef;--fg:#111113;--mu:#a3a3a8;--ac:#d7141e}@media (prefers-color-scheme: dark){:root{--bg:#0b0b0c;--fg:#f4f4f5;--mu:#6b6b72;--ac:#e3262e}}.bg{fill:var(--bg)}.fg{stroke:var(--fg)}.mu{stroke:var(--mu)}.ac{stroke:var(--ac)}.acf{fill:var(--ac)}.dot{fill:var(--fg)}.acd{fill:var(--ac)}.t{fill:var(--fg);stroke:none;font-family:Helvetica,Arial,"Liberation Sans",sans-serif;font-weight:800}</style><rect class="bg" width="512" height="512" rx="112"/>
+<path d="M214 196 V92 H298 V196" class="fg" stroke-width="24" stroke-linejoin="round" fill="none"/>
+<path d="M88 404 H424 L330 196 H182 Z" class="fg" stroke-width="26" stroke-linejoin="round" fill="none"/>
+<path d="M330 196 V404" class="mu" stroke-width="10" stroke-dasharray="16 14" stroke-linecap="round"/>
+<path d="M330 286 A 92 92 0 0 0 368 280" class="ac" stroke-width="12" fill="none" stroke-linecap="round"/>
+<path d="M76 444 H436" class="ac" stroke-width="14" stroke-linecap="round"/></svg>

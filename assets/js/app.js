@@ -259,6 +259,8 @@
     },
 
     dxf() { dxfRun(); },
+
+    hood() { if (window.Hood) window.Hood.render({ len, num, vals, fmt, out, $ }); },
   };
 
   // ---------- DXF Fix ----------

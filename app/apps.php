@@ -17,11 +17,12 @@ const APPS = [
     'spacing' => ['name' => 'Spacing', 'path' => '/calc/spacing', 'blurb' => 'Evenly space shelves, dividers, balusters or holes. Every mark.', 'lengths' => true],
     'board-feet' => ['name' => 'Board Feet', 'path' => '/calc/board-feet', 'blurb' => 'Board feet and cost, with waste.', 'lengths' => false],
     'stairs' => ['name' => 'Stairs', 'path' => '/calc/stairs', 'blurb' => 'Risers, treads and stringer length from total rise.', 'lengths' => true],
+    'hood' => ['name' => 'Hood & Hopper', 'path' => '/calc/hood', 'blurb' => 'Sloped sides: panel sizes, bevels and rail angles, and a nest for your sheets.', 'lengths' => true],
     'dxf' => ['name' => 'DXF Fix', 'path' => '/calc/dxf', 'blurb' => 'Join broken lines into closed shapes for CNC. Your file never leaves your phone.', 'lengths' => false],
 ];
 
 /** Shared files every app needs offline, plus each app's icons (assets/icons/build.js makes the PNGs). */
-const APP_FILES = ['js/calc.js', 'js/app.js', 'js/tape.js', 'js/dxf.js', 'js/stats.js', 'css/app.css'];
+const APP_FILES = ['js/calc.js', 'js/app.js', 'js/tape.js', 'js/dxf.js', 'js/hood.js', 'js/stats.js', 'css/app.css'];
 
 function app_assets(): array
 {

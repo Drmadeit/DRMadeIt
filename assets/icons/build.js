@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const APPS = ['fractions', 'square', 'crown', 'spacing', 'board-feet', 'stairs', 'dxf'];
+const APPS = ['fractions', 'square', 'crown', 'spacing', 'board-feet', 'stairs', 'hood', 'dxf'];
 const SIZES = [180, 192, 512];
 const SET = 'dark'; // the set chosen for home-screen icons
 const src = __dirname;

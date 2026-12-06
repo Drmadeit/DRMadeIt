@@ -67,6 +67,7 @@
   <?php endif; ?>
 </div>
 <script src="<?= e(asset('js/calc.js')) ?>"></script>
+<?php if ($slug === 'hood'): ?><script src="<?= e(asset('js/hood.js')) ?>"></script><?php endif; ?>
 <script src="<?= e(asset('js/app.js')) ?>"></script>
 <script src="<?= e(asset('js/stats.js')) ?>" defer></script>
 <?php if ($slug === 'fractions'): ?><script src="<?= e(asset('js/tape.js')) ?>"></script><?php endif; ?>

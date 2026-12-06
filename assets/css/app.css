@@ -155,3 +155,24 @@ body.menu-open { overflow: hidden; }
 .theme { max-width: 520px; margin: 12px auto 0; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-size: 14px; }
 .theme .seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 .menu-foot a { color: var(--text); }
+
+/* ---- Hood & Hopper ---- */
+.hood-panels, .hood-nest { display: flex; flex-direction: column; gap: 10px; }
+.hp { background: var(--panel); border-radius: 14px; padding: 12px 14px; }
+.hp h3 { margin: 0 0 4px; font-size: 18px; }
+.hp h3 span { color: var(--muted); font-weight: 600; font-size: 15px; }
+.hp-note { margin: 0 0 6px; color: var(--muted); font-size: 13px; }
+.hood-svg { width: 100%; max-width: 340px; height: auto; display: block; margin: 4px auto 6px; }
+.hood-svg .hp-out { fill: #e3c99c; stroke: #c29a5e; stroke-width: 2; }
+.hood-svg .hp-in { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.hood-svg .hp-dim { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+.hood-svg text { font: 600 13px -apple-system, system-ui, sans-serif; fill: var(--text); }
+.hp dl { margin: 0; display: grid; grid-template-columns: 1fr; gap: 2px; }
+.hp dt { color: var(--muted); font-size: 12px; margin-top: 6px; }
+.hp dd { margin: 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.nz { margin: 0; background: var(--panel); border-radius: 14px; padding: 10px; }
+.nz figcaption { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+.nz svg { width: 100%; height: auto; display: block; }
+.nz-sheet { fill: none; stroke: var(--muted); stroke-width: .4; }
+.nz-part { fill: #e3c99c; stroke: #8a6a3a; stroke-width: .3; }
+.nz text { font: 700 4.5px -apple-system, system-ui, sans-serif; fill: #3a2a12; }
