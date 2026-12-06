@@ -259,8 +259,17 @@
     const { H, Wb, Db, Wt, Dt } = inp;
     const four = inp.sides === 4;
     const yb = four ? [-Db / 2, Db / 2] : [0, Db]; const yt = four ? [-Dt / 2, Dt / 2] : [0, Dt];
-    const th = 34 * Math.PI / 180; const ph = 22 * Math.PI / 180;
-    const proj = ([x, y, z]) => [-x * Math.cos(th) - y * Math.sin(th), -(z * Math.cos(ph) + (x * Math.sin(th) - y * Math.cos(th)) * Math.sin(ph))];
+    // 3-point perspective: a camera up and off to the front-right, looking down at the middle of the box,
+    // close enough that the sides and the uprights all lean toward their own vanishing points
+    const th = 34 * Math.PI / 180; const ph = 30 * Math.PI / 180;
+    const size = Math.max(Wb, Wt, Db, Dt, H);
+    const target = [0, four ? 0 : Math.max(Db, Dt) / 2, H * 0.45];
+    const back = [-Math.sin(th) * Math.cos(ph), Math.cos(th) * Math.cos(ph), Math.sin(ph)]; // from the box toward the camera
+    const cam = add(target, mul(back, size * 2.6));
+    const f = mul(back, -1);
+    const rgt = unit(cross(f, [0, 0, 1]));
+    const upv = cross(rgt, f);
+    const proj = (p3) => { const d = sub(p3, cam); const z = dot(d, f); return [dot(d, rgt) / z, -dot(d, upv) / z]; };
     const B = [[-Wb / 2, yb[0], 0], [Wb / 2, yb[0], 0], [Wb / 2, yb[1], 0], [-Wb / 2, yb[1], 0]]; // back-left, back-right(+x), front(+x), front(-x)
     const T = [[-Wt / 2, yt[0], H], [Wt / 2, yt[0], H], [Wt / 2, yt[1], H], [-Wt / 2, yt[1], H]];
     const wallPad = Math.max(Wb, Wt) * 0.08;
