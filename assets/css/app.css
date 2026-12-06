@@ -176,3 +176,31 @@ body.menu-open { overflow: hidden; }
 .nz-sheet { fill: none; stroke: var(--muted); stroke-width: .4; }
 .nz-part { fill: #e3c99c; stroke: #8a6a3a; stroke-width: .3; }
 .nz text { font: 700 4.5px -apple-system, system-ui, sans-serif; fill: #3a2a12; }
+/* Hood: the picture first */
+.hood-intro h2 { margin: 2px 0 2px; font-size: 22px; }
+.hood-intro p { margin: 0; color: var(--muted); font-size: 15px; }
+.sh { position: relative; width: 100%; max-width: 460px; align-self: center; background: var(--panel); border-radius: 16px; }
+.sh svg { width: 100%; height: auto; display: block; }
+.sh-chip { position: absolute; transform: translate(-50%, -50%); width: auto; min-height: 40px; padding: 4px 10px; border-radius: 10px; border: 2px solid var(--red); background: var(--bg); box-shadow: 0 2px 8px rgb(0 0 0 / .35); }
+.sh-chip { flex-direction: column; gap: 0; padding: 3px 10px 4px; line-height: 1.1; }
+.sh-chip .f-label { flex: none; font-size: 10px; color: var(--muted); text-transform: lowercase; white-space: nowrap; }
+.sh-chip.active .f-label { color: #fff; }
+.sh-chip .f-val { font-size: 17px; }
+.sh-chip.active { background: var(--red); color: #fff; }
+.sh-wall { fill: var(--seg); stroke: none; opacity: .8; }
+.sh-walltext { font: 600 12px -apple-system, system-ui, sans-serif; fill: var(--muted); }
+.sh-hidden { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.sh-front { fill: #e3c99c; stroke: #8a6a3a; stroke-width: 1.5; stroke-linejoin: round; }
+.sh-side { fill: #c9a974; stroke: #8a6a3a; stroke-width: 1.5; stroke-linejoin: round; }
+.sh-top { fill: none; stroke: #8a6a3a; stroke-width: 1.5; stroke-linejoin: round; }
+.sh-corner { stroke: var(--red); stroke-width: 3; stroke-linecap: round; }
+.sh-dim { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+.sh-key { margin: -4px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+.hint-line { margin: -2px 4px 2px; color: var(--muted); font-size: 14px; }
+.hint-line[hidden] { display: none; }
+.hp h3 { display: flex; align-items: baseline; gap: 8px; }
+.hp h3 small { color: var(--muted); font-size: 14px; font-weight: 600; }
+.hp-n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff; font-size: 14px; flex: none; }
+.hp-steps { margin: 4px 0 8px; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.4; }
+.hp-steps b { color: var(--text); white-space: nowrap; }
+.hp-fine { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }

@@ -248,58 +248,113 @@
   }
 
   // ---------- The page ----------
+  // First the shape (a picture you tap numbers on), then plain step-by-step cuts, then the sheet layout.
   const NAMES = { front: 'Front', back: 'Back', left: 'Left side', right: 'Right side' };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const deg = (x) => (+x.toFixed(1)) + '°';
+  const pathOf = (pts) => pts.map((q, k) => (k ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('') + 'Z';
 
-  function edgeName(nb, kind) {
-    if (kind === 'wall') return 'Back edge (on the wall)';
-    return 'Edge at the ' + (nb === 'front' ? 'front' : nb === 'back' ? 'back' : 'side');
+  // The box seen from the front, a little to the right and above, so the front and right side both show
+  function shapeSvg(inp, frame) {
+    const { H, Wb, Db, Wt, Dt } = inp;
+    const four = inp.sides === 4;
+    const yb = four ? [-Db / 2, Db / 2] : [0, Db]; const yt = four ? [-Dt / 2, Dt / 2] : [0, Dt];
+    const th = 34 * Math.PI / 180; const ph = 22 * Math.PI / 180;
+    const proj = ([x, y, z]) => [-x * Math.cos(th) - y * Math.sin(th), -(z * Math.cos(ph) + (x * Math.sin(th) - y * Math.cos(th)) * Math.sin(ph))];
+    const B = [[-Wb / 2, yb[0], 0], [Wb / 2, yb[0], 0], [Wb / 2, yb[1], 0], [-Wb / 2, yb[1], 0]]; // back-left, back-right(+x), front(+x), front(-x)
+    const T = [[-Wt / 2, yt[0], H], [Wt / 2, yt[0], H], [Wt / 2, yt[1], H], [-Wt / 2, yt[1], H]];
+    const wallPad = Math.max(Wb, Wt) * 0.08;
+    const wall = four ? [] : [[-Math.max(Wb, Wt) / 2 - wallPad, 0, -H * 0.05], [Math.max(Wb, Wt) / 2 + wallPad, 0, -H * 0.05], [Math.max(Wb, Wt) / 2 + wallPad, 0, H * 1.12], [-Math.max(Wb, Wt) / 2 - wallPad, 0, H * 1.12]];
+    const all = B.concat(T, wall).map(proj);
+    const bx = bbox(all);
+    const s = Math.min((frame.w - 2 * frame.pad) / (bx[2] - bx[0]), (frame.h - 2 * frame.pad) / (bx[3] - bx[1]));
+    const ox = frame.pad + ((frame.w - 2 * frame.pad) - (bx[2] - bx[0]) * s) / 2 - bx[0] * s;
+    const oy = frame.pad + ((frame.h - 2 * frame.pad) - (bx[3] - bx[1]) * s) / 2 - bx[1] * s;
+    const P = (p3) => { const q = proj(p3); return [ox + q[0] * s, oy + q[1] * s]; };
+    const b = B.map(P); const t = T.map(P);
+    let svg = '';
+    if (!four) svg += `<path d="${pathOf(wall.map(P))}" class="sh-wall"/><text x="${P(wall[2])[0] - 6}" y="${P(wall[2])[1] + 16}" text-anchor="end" class="sh-walltext">wall</text>`;
+    // hidden edges (behind): dashed
+    svg += `<path d="M${b[0]}L${b[1]}L${b[2]}M${b[1]}L${t[1]}M${t[0]}L${b[0]}L${b[3]}" class="sh-hidden"/>`;
+    const right = [b[3], b[0], t[0], t[3]]; // the -x side, the one you see on your right
+    const front = [b[3], b[2], t[2], t[3]];
+    svg += `<path d="${pathOf(right)}" class="sh-side"/>`;
+    svg += `<path d="${pathOf(front)}" class="sh-front"/>`;
+    svg += `<path d="${pathOf(t)}" class="sh-top"/>`;
+    // the corner where the two slopes meet
+    svg += `<path d="M${b[3]}L${t[3]}" class="sh-corner"/>`;
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const hx = Math.min(...b.map((q) => q[0]), ...t.map((q) => q[0])) - 18;
+    svg += `<path d="M${hx} ${b[3][1]}V${t[3][1]}M${hx - 5} ${b[3][1]}h10M${hx - 5} ${t[3][1]}h10" class="sh-dim"/>`;
+    const at = {
+      wt: [mid(t[2], t[3])[0], Math.min(t[2][1], t[3][1]) - 18],
+      dt: [mid(t[3], t[0])[0] + 26, mid(t[3], t[0])[1] - 12],
+      h: [hx, (b[3][1] + t[3][1]) / 2],
+      wb: [mid(b[2], b[3])[0], Math.max(b[2][1], b[3][1]) + 22],
+      db: [mid(b[3], b[0])[0] + 30, mid(b[3], b[0])[1] + 18],
+    };
+    return { svg, at };
   }
-  function edgeLine(e) {
-    if (e.bevel < 0.05 && e.rail < 0.05) return 'square cut';
-    const parts = [];
-    parts.push(e.rail < 0.05 ? 'square to the bottom' : `rail ${deg(e.rail)} off square`);
-    parts.push(e.bevel < 0.05 ? 'no bevel' : `bevel ${deg(e.bevel)}, long point ${e.long}`);
-    return parts.join(' · ');
+
+  function edgeSteps(p, word) {
+    // One or two "tilt and cut" steps for the slanted (or wall) edges
+    const steps = [];
+    const seen = new Set();
+    for (const e of p.edges) {
+      const k = e.kind + Math.round(e.bevel * 10);
+      if (seen.has(k)) continue; seen.add(k);
+      const both = p.edges.every((f) => f.kind === e.kind && Math.abs(f.bevel - e.bevel) < 0.05);
+      const which = both ? 'both slanted sides' : e.kind === 'wall' ? 'the back edge' : `the edge that meets the ${e.nb === 'front' ? 'front' : e.nb === 'back' ? 'back' : 'side'}`;
+      if (e.kind === 'wall') { steps.push(`Cut ${which} straight (no tilt). It sits flat on the wall.`); continue; }
+      if (e.bevel < 0.05) { steps.push(`Cut ${which} straight (no tilt).`); continue; }
+      const face = e.long === 'outside' ? `the side you drew on stays a little bigger than the back` : `the back stays a little bigger than the side you drew on`;
+      const why = e.kind === 'miter' ? ' Two pieces cut like this meet in a clean corner.' : e.kind === 'through' ? ' This edge covers the end of the piece next to it.' : ' This edge tucks in behind the piece next to it.';
+      steps.push(`Tilt your blade to <b>${deg(e.bevel)}</b> and cut ${which} on your lines. Tilt it so ${face}.${why}`);
+    }
+    return steps;
+  }
+
+  function panelCard(p, n, fmt, word) {
+    const mirror = p.keys.some((k) => k === 'left' || k === 'right') && p.qty > 1;
+    const title = mirror ? 'The sides' : p.keys.length > 1 ? 'Front and back' : NAMES[p.key];
+    const blank = bbox(p.hull);
+    const centered = Math.abs(p.insetL - p.insetR) < 1 / 64;
+    const steps = [];
+    steps.push(`Lay your wood <b>outside face up</b> (the nice side that will show).`);
+    steps.push(`Draw the bottom line, <b>${esc(fmt(p.bottomLen))}</b> long.`);
+    steps.push(`Measure <b>${esc(fmt(p.height))}</b> straight up from the bottom line. Draw the top line there, <b>${esc(fmt(p.topLen))}</b> long, ` + (centered
+      ? `centered (${esc(fmt(p.insetL))} in from each end).`
+      : p.insetL < 1 / 64 ? `starting right above the left end.` : p.insetR < 1 / 64 ? `ending right above the right end.` : `starting ${esc(fmt(p.insetL))} in from the left end.`));
+    steps.push(`Connect the ends of the two lines. That's your piece.`);
+    steps.push(...edgeSteps(p, word));
+    const bev = p.bottomEdge.bevel;
+    if (bev < 0.05) steps.push('Cut the top and bottom lines straight (no tilt).');
+    else steps.push(`Tilt your blade to <b>${deg(bev)}</b> and cut the top and bottom lines. The piece leans in, so this makes it sit flat on the cabinet and the ceiling. At the bottom the outside face is longer; at the top the back is longer.`);
+    if (mirror) steps.push('Cut the second side the same way, but draw it backwards (a mirror image), so the slanted edge is on the other end.');
+    const miter = p.edges.find((e) => e.kind !== 'wall' && e.bevel >= 0.05);
+    return `<article class="hp"><h3><span class="hp-n">${n}</span>${esc(title)} <small>make ${p.qty}</small></h3>`
+      + panelSvg(p, fmt)
+      + `<ol class="hp-steps">${steps.map((x) => `<li>${x}</li>`).join('')}</ol>`
+      + `<p class="hp-fine">Fits on a piece at least ${esc(fmt(blank[2] - blank[0]))} × ${esc(fmt(blank[3] - blank[1]))}.`
+      + (miter ? ` Miter saw instead of a track saw? Set the miter to ${deg(miter.rail)} and the bevel to ${deg(miter.bevel)}, outside face down.` : '') + '</p></article>';
   }
 
   function panelSvg(p, fmt) {
     const pts = p.outer;
     const b = bbox(pts);
     const w = b[2] - b[0]; const h = b[3] - b[1];
-    const s = Math.min(220 / w, 150 / h);
-    const ox = 50 - b[0] * s + (220 - w * s) / 2; const oy = 180;
+    const s = Math.min(200 / w, 140 / h);
+    const ox = 60 - b[0] * s + (200 - w * s) / 2; const oy = 172;
     const P = (q) => [ox + q[0] * s, oy - q[1] * s];
-    const d = pts.map((q, k) => (k ? 'L' : 'M') + P(q).map((v) => v.toFixed(1)).join(' ')).join('') + 'Z';
-    const di = p.inner.map((q, k) => (k ? 'L' : 'M') + P(q).map((v) => v.toFixed(1)).join(' ')).join('') + 'Z';
     const [b0, b1, t1, t0] = pts.map(P);
     const hx = Math.max(b1[0], t1[0]) + 14;
-    return `<svg class="hood-svg" viewBox="0 0 320 214" role="img" aria-label="${esc(NAMES[p.key])} panel">`
-      + `<path d="${di}" class="hp-in"/><path d="${d}" class="hp-out"/>`
-      + `<text x="${(b0[0] + b1[0]) / 2}" y="${oy + 20}" text-anchor="middle">${esc(fmt(p.bottomLen))}</text>`
+    return `<svg class="hood-svg" viewBox="0 0 320 200" role="img" aria-label="${esc(NAMES[p.key])} piece">`
+      + `<path d="${pathOf(pts.map(P))}" class="hp-out"/>`
+      + `<text x="${(b0[0] + b1[0]) / 2}" y="${oy + 19}" text-anchor="middle">${esc(fmt(p.bottomLen))}</text>`
       + `<text x="${(t0[0] + t1[0]) / 2}" y="${t0[1] - 8}" text-anchor="middle">${esc(fmt(p.topLen))}</text>`
-      + `<path d="M${hx} ${oy}V${t1[1]}" class="hp-dim"/><path d="M${hx - 4} ${oy}h8M${hx - 4} ${t1[1]}h8" class="hp-dim"/>`
+      + `<path d="M${hx} ${oy}V${t1[1]}M${hx - 4} ${oy}h8M${hx - 4} ${t1[1]}h8" class="hp-dim"/>`
       + `<text x="${hx + 6}" y="${(oy + t1[1]) / 2 + 4}">${esc(fmt(p.height))}</text>`
       + '</svg>';
-  }
-
-  function panelCard(p, fmt) {
-    const mirror = p.qty > 1 && p.keys.some((k) => k === 'left' || k === 'right');
-    const title = p.keys.length > 1 ? (mirror ? 'Sides' : p.keys.map((k) => NAMES[k]).join(' & ')) : NAMES[p.key];
-    const blank = bbox(p.hull);
-    const rows = [
-      ['Outside face', `bottom ${fmt(p.bottomLen)} · top ${fmt(p.topLen)} · height ${fmt(p.height)}`],
-      ['Top corners in from the bottom corners', `left ${fmt(p.insetL)} · right ${fmt(p.insetR)}`],
-      ...p.edges.map((e) => [edgeName(e.nb, e.kind), edgeLine(e)]),
-      ['Bottom edge', p.bottomEdge.bevel < 0.05 ? 'square cut' : `bevel ${deg(p.bottomEdge.bevel)}, long point ${p.bottomEdge.long}`],
-      ['Top edge', p.topEdge.bevel < 0.05 ? 'square cut' : `bevel ${deg(p.topEdge.bevel)}, long point ${p.topEdge.long}`],
-      ['Cut it from', `${fmt(blank[2] - blank[0])} × ${fmt(blank[3] - blank[1])}`],
-    ];
-    return `<article class="hp"><h3>${esc(title)} <span>×${p.qty}</span></h3>`
-      + (mirror ? '<p class="hp-note">A mirror pair: shown as the left side, seen from outside. Make the right side the opposite hand.</p>' : '')
-      + panelSvg(p, fmt)
-      + '<dl>' + rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl></article>';
   }
 
   function nestSvg(n, sheetNo, count) {
@@ -310,9 +365,7 @@
     const parts = s.items.map((it) => {
       const pts = it.poly.map(P);
       const c = pts.reduce((a, q) => [a[0] + q[0] / pts.length, a[1] + q[1] / pts.length], [0, 0]);
-      const lb = it.box ? '' : (NAMES[it.label] || it.label).replace(' side', '');
-      return `<path d="${pts.map((q, k) => (k ? 'L' : 'M') + q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('')}Z" class="nz-part"/>`
-        + `<text x="${c[0].toFixed(1)}" y="${(c[1] + 1.6).toFixed(1)}" text-anchor="middle">${esc(lb)}</text>`;
+      return `<path d="${pathOf(pts)}" class="nz-part"/><text x="${c[0].toFixed(1)}" y="${(c[1] + 1.6).toFixed(1)}" text-anchor="middle">${esc((NAMES[it.label] || it.label).replace(' side', ''))}</text>`;
     }).join('');
     return `<figure class="nz"><figcaption>Sheet ${sheetNo + 1} of ${count}</figcaption><svg viewBox="-1 -1 ${L + 2} ${W + 2}" role="img" aria-label="Sheet ${sheetNo + 1} layout">`
       + `<rect x="0" y="0" width="${L}" height="${W}" class="nz-sheet"/>${parts}</svg></figure>`;
@@ -321,25 +374,35 @@
   function render(ctx) {
     const { len, num, vals, fmt, out, $ } = ctx;
     const inp = { H: len('h'), Wb: len('wb'), Db: len('db'), Wt: len('wt'), Dt: len('dt'), t: len('t'), sides: vals.sides === '4' ? 4 : 3, joint: vals.joint, through: vals.through };
-    $('[data-field="db"] .f-label').textContent = inp.sides === 3 ? 'Bottom depth (from the wall)' : 'Bottom depth';
-    $('[data-field="dt"] .f-label').textContent = inp.sides === 3 ? 'Top depth (from the wall)' : 'Top depth';
     const panelsEl = $('[data-out="panels"]');
     const nestEl = $('[data-out="nest"]');
+    const shape = $('#hood-shape');
+    // The picture: drawn from the numbers, with the number buttons placed on it
+    if (inp.H > 0 && inp.Wb > 0 && inp.Db > 0 && inp.Wt > 0 && inp.Dt > 0) {
+      const frame = { w: 360, h: 300, pad: 46 };
+      const d = shapeSvg(inp, frame);
+      $('svg', shape).innerHTML = d.svg;
+      for (const [k, [x, y]] of Object.entries(d.at)) {
+        const el = $(`[data-field="${k}"]`, shape);
+        el.style.left = (x / frame.w * 100) + '%'; el.style.top = (y / frame.h * 100) + '%';
+      }
+    }
     const r = build(inp);
     if (r.error) {
-      ['corner', 'lean-front', 'lean-side', 'sheets', 'fill'].forEach((k) => out(k, '—'));
+      ['corner', 'flat', 'pieces', 'sheets', 'fill'].forEach((k) => out(k, '—'));
       out('msg', r.error);
       panelsEl.innerHTML = ''; nestEl.innerHTML = '';
       return;
     }
+    out('msg', '');
     const front = r.all.find((p) => p.key === 'front');
-    const side = r.all.find((p) => p.key === 'left');
+    const side = r.all.find((p) => p.key === 'right');
     const corner = front.edges.find((e) => e.kind !== 'wall');
-    out('corner', corner.bevel < 0.05 ? '0° (square)' : deg(corner.bevel));
-    out('lean-front', deg(front.lean));
-    out('lean-side', deg(side.lean));
-    out('msg', vals.joint === 'butt' ? `Butt corners: the ${vals.through === 'sides' ? 'sides run' : 'front' + (inp.sides === 4 ? ' and back run' : ' runs')} past.` : '');
-    panelsEl.innerHTML = r.panels.map((p) => panelCard(p, fmt)).join('');
+    out('corner', corner.bevel < 0.05 ? 'none' : deg(corner.bevel));
+    out('flat', Math.abs(front.lean - side.lean) < 0.05 ? deg(front.lean) : `${deg(front.lean)} / ${deg(side.lean)}`);
+    out('flat-label', Math.abs(front.lean - side.lean) < 0.05 ? 'Tilt for the top and bottom' : 'Tilt for top & bottom (front / sides)');
+    out('pieces', String(r.all.length));
+    panelsEl.innerHTML = r.panels.map((p, k) => panelCard(p, k + 1, fmt)).join('');
 
     const qty = Math.max(1, Math.min(50, Math.round(num('qty')) || 1));
     let W; let L;
