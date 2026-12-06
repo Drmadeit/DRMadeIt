@@ -17,7 +17,7 @@ const APPS = [
     'spacing' => ['name' => 'Spacing', 'path' => '/calc/spacing', 'blurb' => 'Evenly space shelves, dividers, balusters or holes. Every mark.', 'lengths' => true],
     'board-feet' => ['name' => 'Board Feet', 'path' => '/calc/board-feet', 'blurb' => 'Board feet and cost, with waste.', 'lengths' => false],
     'stairs' => ['name' => 'Stairs', 'path' => '/calc/stairs', 'blurb' => 'Risers, treads and stringer length from total rise.', 'lengths' => true],
-    'hood' => ['name' => 'Hood & Hopper', 'path' => '/calc/hood', 'blurb' => 'Sloped sides: panel sizes, bevels and rail angles, and a nest for your sheets.', 'lengths' => true],
+    'hood' => ['name' => 'Compound Angles', 'path' => '/calc/hood', 'blurb' => 'Range hoods, hoppers, any box with sloped sides: piece sizes, saw tilts, and how they fit on your sheets.', 'lengths' => true],
     'dxf' => ['name' => 'DXF Fix', 'path' => '/calc/dxf', 'blurb' => 'Join broken lines into closed shapes for CNC. Your file never leaves your phone.', 'lengths' => false],
 ];
 
@@ -38,7 +38,7 @@ function app_assets(): array
 /** Old addresses that now live elsewhere. */
 const APP_REDIRECTS = [
     '/fcalc' => '/calc/', '/frac' => '/calc/', '/fractions' => '/calc/', '/tape' => '/calc/', '/calc/fractions' => '/calc/',
-    '/calc/board_feet' => '/calc/board-feet',
+    '/calc/board_feet' => '/calc/board-feet', '/calc/compound-angles' => '/calc/hood', '/calc/hopper' => '/calc/hood',
 ];
 
 function apps_version(): string
