@@ -713,5 +713,6 @@ html { background: var(--bg); }
 .h-front .socials-total { margin-top: -20px; }
 @media (min-width: 900px) { .h-front .socials-total { margin-top: -28px; } }
 /* "All files ›" / "All videos ›" as big as the side titles */
-.h-head .h-all { font: 800 26px/1 var(--display); text-transform: uppercase; color: var(--muted); }
+.h-head .h-all { font: 800 26px/1 var(--display); text-transform: uppercase; color: var(--red); }
+.h-head .h-all:hover { color: #ff7a45; }
 @media (min-width: 900px) { .h-head .h-all { font-size: 28px; } }
