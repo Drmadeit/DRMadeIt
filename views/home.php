@@ -75,8 +75,8 @@ $head = fn (string $title, string $href, string $more) => '<div class="h-head"><
 <?php endif; ?>
 
 <?php if ($videos): ?>
-<section class="h-sec" aria-label="Latest videos">
-  <?= $head('Latest videos', '/videos', 'All videos') ?>
+<section class="h-sec" aria-label="Videos">
+  <?= $head('Videos', '/videos', 'All videos') ?>
   <div class="h-vids">
     <?php foreach ($videos as $v): ?>
       <a class="h-vid" href="https://www.youtube.com/watch?v=<?= e($v['id']) ?>" target="_blank" rel="noopener">

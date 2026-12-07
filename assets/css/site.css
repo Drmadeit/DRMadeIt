@@ -691,3 +691,4 @@ html { background: var(--bg); }
   .h-row { display: flex; gap: 8px; flex: 1; min-height: 0; }
   .h-row .h-link { flex: 1 1 0; min-width: 0; }
 }
+.h-head { gap: 16px; min-height: max-content; }
