@@ -698,4 +698,8 @@ html { background: var(--bg); }
 /* File page: more files at the bottom */
 .more-files { max-width: 1200px; margin: 32px auto 0; padding: 0 16px 24px; }
 @media (min-width: 900px) { .h-bio { font-size: 16px; margin-bottom: -16px; } .more-files { padding: 0 48px 40px; } }
-@media (max-width: 899px) { .more-files .h-tile:nth-child(n+4) { display: none; } }
+/* Phones: files scroll sideways in one row, same as videos */
+@media (max-width: 899px) {
+  .h-files { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 112px; gap: 8px; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
+  .h-files::-webkit-scrollbar { display: none; }
+}
