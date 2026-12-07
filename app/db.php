@@ -351,6 +351,10 @@ function migrate(PDO $pdo): void
             // Home videos: best 6 by YouTube views (of the recent uploads) (replaces earlier pins)
             $pdo->prepare("INSERT INTO settings (key, value) VALUES ('video_pinned', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")->execute(['[{"id": "HR7c5Hv0ffU", "title": "Check out this fancy futuristic dishwasher"}, {"id": "OWNxRMesZxg", "title": "Oh, you thought it was three drawers?!? Nah :)"}, {"id": "v3LuxrlX-1U", "title": "Run multiple tools off a tool-activated vacuum"}, {"id": "YzNYBlOlYsI", "title": "My table saw is getting old, so I had to put some glasses on"}, {"id": "nfyIIUMDS80", "title": "These Accuride Flipper pocket door slides are awesome"}, {"id": "iPe7Q3wiYUU", "title": "I bought this router bit 20 years ago"}]']);
         },
+        29 => function (PDO $pdo): void {
+            // Home videos: the 6 best shop videos by all-time YouTube views (replaces earlier pins)
+            $pdo->prepare("INSERT INTO settings (key, value) VALUES ('video_pinned', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")->execute(['[{"id": "6td6mlClPoU", "title": "How to accurately measure between two walls"}, {"id": "HmONE1amFp4", "title": "I ruined my track saw rail"}, {"id": "v-Womdlv7Uo", "title": "$26 3/4 plywood score"}, {"id": "_5uw5AP4u_M", "title": "SketchUp 2017 desktop is still free"}, {"id": "oZemTj-_asc", "title": "Swap the laser for a shadow line on a 36V Makita miter saw"}, {"id": "98XegGjSxLg", "title": "Scribing an end panel to the logs in a Tennessee cabin"}]']);
+        },
     ];
     foreach ($migrations as $v => $fn) {
         if ($v > $version) {
