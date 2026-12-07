@@ -58,7 +58,7 @@ $buttons = page_buttons($page);
   <?php endif; ?>
   <?php if ($page['slug'] === 'about' && ($socials = socials())): ?>
   <nav class="socials about-socials" aria-label="Social">
-    <?php foreach ($socials as $s): ?><a href="<?= e($s['url']) ?>" aria-label="<?= e($s['label']) ?><?= $s['count'] !== '' ? ', ' . e($s['count']) . ' followers' : '' ?>" target="_blank" rel="noopener"<?= $s['count'] !== '' ? ' class="has-count"' : '' ?>><?= icon($s['key']) ?><?php if ($s['count'] !== ''): ?><small aria-hidden="true"><?= e($s['count']) ?></small><?php endif; ?></a><?php endforeach; ?>
+    <?php foreach ($socials as $s): ?><a href="<?= e($s['url']) ?>" aria-label="<?= e($s['label']) ?><?= $s['count'] !== '' ? ', ' . e($s['count']) . ' views' : '' ?>" target="_blank" rel="noopener"<?= $s['count'] !== '' ? ' class="has-count"' : '' ?>><?= icon($s['key']) ?><?php if ($s['count'] !== ''): ?><small aria-hidden="true"><?= e($s['count']) ?></small><?php endif; ?></a><?php endforeach; ?>
   </nav>
   <?php endif; ?>
 </article>

@@ -340,6 +340,13 @@ function migrate(PDO $pdo): void
         26 => function (PDO $pdo): void {
             $pdo->exec("INSERT INTO settings (key, value) VALUES ('social_instagram_count', '4.7K') ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE settings.value = ''");
         },
+        27 => function (PDO $pdo): void {
+            // Under the social icons: total views instead of followers (only replaces the follower numbers set above)
+            $set = $pdo->prepare('UPDATE settings SET value = ? WHERE key = ? AND value = ?');
+            foreach ([['31M', 'social_tiktok_count', '52.8K'], ['3.9M', 'social_instagram_count', '4.7K'], ['22.8M', 'social_youtube_count', '16.3K'], ['83.8M', 'social_facebook_count', '20K']] as $row) {
+                $set->execute($row);
+            }
+        },
     ];
     foreach ($migrations as $v => $fn) {
         if ($v > $version) {
