@@ -88,6 +88,13 @@ function videos_for_site(int $limit = 12): array
     return $out;
 }
 
+/** The Videos page: newest first, straight from YouTube (pins don't jump the line here; hidden ones stay hidden). */
+function videos_latest(int $limit = 12): array
+{
+    $skip = array_flip(video_hidden());
+    return array_slice(array_values(array_filter(youtube_feed(), fn ($v) => !isset($skip[$v['id']]))), 0, $limit);
+}
+
 function youtube_thumb(string $id): string
 {
     return 'https://i.ytimg.com/vi/' . rawurlencode($id) . '/hqdefault.jpg';

@@ -624,7 +624,7 @@ body { background: var(--bg); color: var(--ink); }
   .h-title { font-size: 28px; }
   .h-files { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
   .h-tile b { font-size: 14px; }
-  .h-vids { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; overflow: visible; margin-right: 0; padding-right: 0; }
+  .h-vids { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; overflow: visible; margin-right: 0; padding-right: 0; }
   .h-vid-pic { aspect-ratio: 4 / 5; }
 }
 /* fixes after the first look */

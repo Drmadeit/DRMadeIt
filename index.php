@@ -75,7 +75,7 @@ $q = function (string $sql, array $args = []): PDOStatement {
 if ($path === '/') {
     render('home', [
         'links' => buttons_in('home'),
-        'videos' => setting('videos_on_home') === '1' ? videos_for_site(5) : [],
+        'videos' => setting('videos_on_home') === '1' ? videos_for_site(6) : [],
         'homeFiles' => setting('files_on_home') === '1' ? $q("SELECT f.*, (SELECT image FROM file_images i WHERE i.file_id = f.id ORDER BY sort_order, id LIMIT 1) thumb
             FROM files f WHERE status = 'published' ORDER BY featured DESC, sort_order, id LIMIT 6")->fetchAll() : [],
         // Most popular: the published file people actually downloaded most
@@ -127,7 +127,7 @@ if ($path === '/') {
 
 // ---- Videos ----
 } elseif ($path === '/videos') {
-    render('videos', ['title' => 'Videos', 'videos' => videos_for_site(12)]);
+    render('videos', ['title' => 'Videos', 'videos' => videos_latest(12)]);
 
 // ---- MakerWorld bookmark sends your models here (its secret key stands in for the login, which Safari won't send from another site) ----
 } elseif ($path === '/makerworld-sync' && $method === 'POST') {

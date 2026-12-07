@@ -5,7 +5,7 @@
     <?php foreach ($videos as $v): ?>
       <a class="thumb" href="https://www.youtube.com/watch?v=<?= e($v['id']) ?>" target="_blank" rel="noopener">
         <span class="thumb-crop"><img src="<?= e(youtube_thumb($v['id'])) ?>" alt="" loading="lazy" width="320" height="180">
-          <span class="thumb-bar"><span><?= e($v['title']) ?></span></span></span>
+          <span class="thumb-bar"><span><?= e(video_title($v['title'])) ?></span></span></span>
       </a>
     <?php endforeach; ?>
   </div>
