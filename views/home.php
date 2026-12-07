@@ -95,7 +95,6 @@ $head = fn (string $title, string $href, string $more) => '<div class="h-head"><
     <a href="<?= e($s['url']) ?>" aria-label="<?= e($s['label']) ?><?= $s['count'] !== '' ? ', ' . e($s['count']) . ' views' : '' ?>" target="_blank" rel="noopener"<?= $s['count'] !== '' ? ' class="has-count"' : '' ?>><?= icon($s['key']) ?><?php if ($s['count'] !== ''): ?><small aria-hidden="true"><?= e($s['count']) ?></small><?php endif; ?></a>
   <?php endforeach; ?>
 </nav>
-<?php if ($total = socials_total($socials)): ?><p class="socials-total"><?= e($total) ?></p><?php endif; ?>
 <?php endif; ?>
 
 </div>
