@@ -703,3 +703,7 @@ html { background: var(--bg); }
   .h-files { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 112px; gap: 8px; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
   .h-files::-webkit-scrollbar { display: none; }
 }
+/* Social icons with a follower count under them */
+.socials a.has-count { text-decoration: none; width: 64px; height: auto; padding: 8px 0 6px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.socials a.has-count small { font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1; }
+.socials a.has-count:hover small { color: inherit; }

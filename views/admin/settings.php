@@ -28,11 +28,17 @@ $field = fn (string $key, string $label, string $type = 'text', string $ph = '')
   <?php elseif ($section === 'social'): ?>
     <p class="a-hint">Leave a box empty to hide that icon.</p>
     <?= $field('social_tiktok', 'TikTok', 'url', 'https://www.tiktok.com/@…') ?>
+    <?= $field('social_tiktok_count', 'TikTok followers (shown under the icon)', 'text', '52.8K') ?>
     <?= $field('social_instagram', 'Instagram', 'url', 'https://www.instagram.com/…') ?>
+    <?= $field('social_instagram_count', 'Instagram followers (shown under the icon)', 'text', '52.8K') ?>
     <?= $field('social_youtube', 'YouTube', 'url', 'https://www.youtube.com/@…') ?>
+    <?= $field('social_youtube_count', 'YouTube followers (shown under the icon)', 'text', '52.8K') ?>
     <?= $field('social_facebook', 'Facebook', 'url', 'https://www.facebook.com/…') ?>
+    <?= $field('social_facebook_count', 'Facebook followers (shown under the icon)', 'text', '52.8K') ?>
     <?= $field('social_x', 'X', 'url', 'https://x.com/…') ?>
+    <?= $field('social_x_count', 'X followers (shown under the icon)', 'text', '52.8K') ?>
     <?= $field('social_music', 'Music link', 'url', 'Spotify / Apple Music link') ?>
+    <?= $field('social_music_count', 'Music followers (shown under the icon)', 'text', '52.8K') ?>
     <?= $field('social_music_label', 'Music label', 'text', 'Spotify') ?>
 
   <?php elseif ($section === 'email'): ?>

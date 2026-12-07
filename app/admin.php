@@ -461,6 +461,7 @@ const TEXT_SETTINGS = [
     'site_name', 'bio', 'footer_text', 'contact_email', 'social_music_label', 'mail_address',
     'amazon_tag', 'mail_from', 'mail_from_name', 'smtp_host', 'smtp_port', 'smtp_user',
     'license_personal', 'license_commercial',
+    'social_tiktok_count', 'social_instagram_count', 'social_youtube_count', 'social_facebook_count', 'social_x_count', 'social_music_count',
 ];
 const URL_SETTINGS = [
     'social_tiktok', 'social_instagram', 'social_youtube', 'social_facebook', 'social_x', 'social_music',

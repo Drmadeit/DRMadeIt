@@ -92,7 +92,7 @@ $head = fn (string $title, string $href, string $more) => '<div class="h-head"><
 <?php if ($socials = socials()): ?>
 <nav class="socials h-socials" aria-label="Social">
   <?php foreach ($socials as $s): ?>
-    <a href="<?= e($s['url']) ?>" aria-label="<?= e($s['label']) ?>" target="_blank" rel="noopener"><?= icon($s['key']) ?></a>
+    <a href="<?= e($s['url']) ?>" aria-label="<?= e($s['label']) ?><?= $s['count'] !== '' ? ', ' . e($s['count']) . ' followers' : '' ?>" target="_blank" rel="noopener"<?= $s['count'] !== '' ? ' class="has-count"' : '' ?>><?= icon($s['key']) ?><?php if ($s['count'] !== ''): ?><small aria-hidden="true"><?= e($s['count']) ?></small><?php endif; ?></a>
   <?php endforeach; ?>
 </nav>
 <?php endif; ?>

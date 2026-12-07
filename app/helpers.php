@@ -208,7 +208,7 @@ function socials(): array
     foreach ($defs as $key => $label) {
         $url = setting('social_' . $key);
         if ($url !== '') {
-            $out[] = ['key' => $key, 'label' => $key === 'music' ? (setting('social_music_label') ?: 'Music') : $label, 'url' => $url];
+            $out[] = ['key' => $key, 'label' => $key === 'music' ? (setting('social_music_label') ?: 'Music') : $label, 'url' => $url, 'count' => setting('social_' . $key . '_count')];
         }
     }
     return $out;
