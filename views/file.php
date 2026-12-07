@@ -88,7 +88,7 @@ $embed = $file['video_url'] ? youtube_embed_url($file['video_url']) : null;
           <?php endif; ?>
           <label for="email"><?= $mw ? 'No account? Email me the free download' : 'Email me the free download' ?></label>
           <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" value="<?= e($email ?? '') ?>">
-          <label class="check"><input type="checkbox" name="watch" value="1" checked> Email me if this file gets updated</label>
+          <label class="check"><input type="checkbox" name="watch" value="1"> Email me if this file gets updated</label>
           <label class="check"><input type="checkbox" name="news" value="1"> Email me when new files come out</label>
           <p class="fine">No spam. Every email has a one-tap unsubscribe.</p>
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -124,3 +124,17 @@ $embed = $file['video_url'] ? youtube_embed_url($file['video_url']) : null;
   </div>
   </div>
 </article>
+<?php if ($more = more_files((int) $file['id'])): ?>
+<section class="h-sec more-files" aria-label="More files">
+  <div class="h-head"><h2 class="h-title">More files</h2><a class="h-all" href="/files">All files ›</a></div>
+  <div class="h-files">
+    <?php foreach ($more as $f): ?>
+      <a class="h-tile" href="/files/<?= e($f['slug']) ?>">
+        <?php if ($f['thumb']): ?><img src="<?= e(img_url($f['thumb'], true)) ?>" alt="" loading="lazy" width="320" height="320"><?php else: ?><span class="h-empty"><?= icon('file', 26) ?></span><?php endif; ?>
+        <small><?= e($f['type'] === '3d' ? '3D print' : 'CNC') ?> · <?= e(price_label((int) $f['price_cents'])) ?></small>
+        <b><?= e($f['title']) ?></b>
+      </a>
+    <?php endforeach; ?>
+  </div>
+</section>
+<?php endif; ?>

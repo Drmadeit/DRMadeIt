@@ -325,6 +325,11 @@ function migrate(PDO $pdo): void
             $pdo->exec("ALTER TABLE files ADD COLUMN stats TEXT NOT NULL DEFAULT ''");
             $pdo->exec("UPDATE files SET stats = '1|sheet of 3/4\" ply' || char(10) || '20|drying levels' || char(10) || '187|sizes to fit' WHERE slug = 'single-sheet-modular-dry-rack'");
         },
+        24 => function (PDO $pdo): void {
+            // Home button "Toolbox" -> "Shop Calculators"; a one-line bio that says what the site is (only if never edited)
+            $pdo->exec("UPDATE pages SET title = 'Shop Calculators' WHERE title = 'Toolbox' AND url = '/toolbox'");
+            $pdo->exec("UPDATE settings SET value = 'Free CNC and 3D-print files, plus shop calculators that work with no signal.' WHERE key = 'bio' AND value = 'Cabinets, CNC and shop builds.'");
+        },
     ];
     foreach ($migrations as $v => $fn) {
         if ($v > $version) {
@@ -341,7 +346,7 @@ function seed(PDO $pdo): void
 {
     $settings = [
         'site_name' => 'D.R. Made It',
-        'bio' => 'Cabinets, CNC and shop builds.',
+        'bio' => 'Free CNC and 3D-print files, plus shop calculators that work with no signal.',
         'social_tiktok' => 'https://www.tiktok.com/@drmadeit',
         'social_instagram' => 'https://www.instagram.com/drmadeit',
         'social_youtube' => 'https://www.youtube.com/@drmadeit',
@@ -368,7 +373,7 @@ function seed(PDO $pdo): void
         ['Stuff I Design and Sell', '/files', 'design-sell.jpg', '', 0],
         ['Tools in My Videos', '/tools/shop-tools', 'shop-tools.jpg', '', 0],
         ['Reaper Build Items', '/tools/reaper-build', 'reaper-build.jpg', '', 0],
-        ['Toolbox', '/toolbox', '', 'ruler', 1],
+        ['Shop Calculators', '/toolbox', '', 'ruler', 1],
         ['My Amazon Storefront', 'https://www.amazon.com/shop/raleighcabinets', '', 'link', 1],
     ];
     $st = $pdo->prepare('INSERT INTO links (title, url, image, icon, sort_order, visible) VALUES (?, ?, ?, ?, ?, ?)');

@@ -36,7 +36,7 @@ $logo = setting('logo_image') !== '' ? img_url(setting('logo_image'), true) : as
     <span><?= str_replace('. ', '.<span class="half-gap"> </span>', e($siteName)) /* half the space after "D.R." */ ?></span>
     <span class="topbar-tag"><?= e(setting('tagline', 'Clean af boi')) ?></span>
   </a>
-  <?php $topNav = ['/files' => 'Files', '/videos' => 'Videos', '/toolbox' => 'Toolbox'] + (live_button('about') ? ['/about' => 'About'] : []);
+  <?php $topNav = ['/files' => 'Files', '/videos' => 'Videos', '/toolbox' => 'Calculators'] + (live_button('about') ? ['/about' => 'About'] : []);
         $hereTop = '/' . trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/'); ?>
   <nav class="top-nav" aria-label="Site">
     <?php foreach ($topNav as $href => $label): ?><a href="<?= $href ?>"<?= $hereTop === $href || str_starts_with($hereTop, $href . '/') ? ' aria-current="page"' : '' ?>><?= $label ?></a><?php endforeach; ?>
@@ -49,7 +49,7 @@ $logo = setting('logo_image') !== '' ? img_url(setting('logo_image'), true) : as
 <footer class="site-footer">
   <?php if (empty($isHome)):
       $here = '/' . trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
-      $nav = ['/' => 'Home', '/files' => 'Files', '/videos' => 'Videos', '/toolbox' => 'Toolbox'];
+      $nav = ['/' => 'Home', '/files' => 'Files', '/videos' => 'Videos', '/toolbox' => 'Shop Calculators'];
       if (live_button('about')) { $nav['/about'] = 'About'; } ?>
   <nav class="foot-nav" aria-label="Site">
     <?php foreach ($nav as $href => $label): ?><a href="<?= $href ?>"<?= $here === $href ? ' aria-current="page"' : '' ?>><?= $label ?></a><?php endforeach; ?>

@@ -51,7 +51,7 @@ function parse_youtube_feed(string $xml): ?array
         }
         $out[] = [
             'id' => $id,
-            'title' => (string) $entry->title,
+            'title' => video_title((string) $entry->title),
             'published' => (string) $entry->published,
             'short' => str_contains((string) $entry->link['href'], '/shorts/'),
         ];
@@ -175,4 +175,11 @@ function http_final_url(string $url, int $timeout = 8): ?string
     $ok = curl_errno($ch) === 0;
     curl_close($ch);
     return $ok && $final ? (string) $final : null;
+}
+
+/** YouTube titles without #hashtags (they're for YouTube search, not for people). */
+function video_title(string $title): string
+{
+    $clean = trim(preg_replace('/\s+/', ' ', preg_replace('/(^|\s)#[\p{L}\p{N}_]+/u', ' ', $title)), " \t-|·");
+    return $clean !== '' ? $clean : $title;
 }

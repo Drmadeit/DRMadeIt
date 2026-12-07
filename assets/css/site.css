@@ -692,3 +692,10 @@ html { background: var(--bg); }
   .h-row .h-link { flex: 1 1 0; min-width: 0; }
 }
 .h-head { gap: 16px; min-height: max-content; }
+/* Home: one line saying what the site is; phones get the "Get the file" button too */
+.h-bio { margin: 0 0 -12px; color: var(--muted); font-size: 15px; line-height: 1.4; }
+.h-go { display: inline-flex; align-self: flex-start; align-items: center; margin-top: 10px; min-height: 40px; padding: 0 14px; border-radius: 8px; background: var(--red); color: var(--on-accent); font-weight: 700; font-size: 14px; }
+/* File page: more files at the bottom */
+.more-files { max-width: 1200px; margin: 32px auto 0; padding: 0 16px 24px; }
+@media (min-width: 900px) { .h-bio { font-size: 16px; margin-bottom: -16px; } .more-files { padding: 0 48px 40px; } }
+@media (max-width: 899px) { .more-files .h-tile:nth-child(n+4) { display: none; } }

@@ -202,7 +202,7 @@ function stats_report(int $days): array
 /** "/files/spice-rack" → "Spice Rack" (falls back to the address). */
 function stat_page_label(string $path): string
 {
-    static $fixed = ['/' => 'Home', '/files' => 'File shop', '/tools' => 'Tool lists', '/videos' => 'Videos', '/toolbox' => 'Toolbox (calculators)'];
+    static $fixed = ['/' => 'Home', '/files' => 'File shop', '/tools' => 'Tool lists', '/videos' => 'Videos', '/toolbox' => 'Shop Calculators'];
     if (isset($fixed[$path])) {
         return $fixed[$path];
     }

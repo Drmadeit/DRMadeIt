@@ -14,7 +14,7 @@ $field = fn (string $key, string $label, string $type = 'text', string $ph = '')
 
   <?php if ($section === 'profile'): ?>
     <?= $field('site_name', 'Name') ?>
-    <?= $field('bio', 'One-line bio', 'text', 'Cabinets, CNC and shop builds.') ?>
+    <?= $field('bio', 'One-line bio', 'text', 'Free CNC and 3D-print files, plus shop calculators that work with no signal.') ?>
     <?php $photo('hero_image', 'Header photo', 'Leave empty to use your carved-board background.', '16/9'); ?>
     <?php $photo('logo_image', 'Small logo', 'Shows at the top of inner pages and in browser tabs. Square works best.', '1'); ?>
     <fieldset class="a-fieldset">

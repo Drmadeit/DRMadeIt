@@ -14,6 +14,7 @@ $head = fn (string $title, string $href, string $more) => '<div class="h-head"><
 ?>
 <h1 class="visually-hidden"><?= e(setting('site_name', 'D.R. Made It')) ?></h1>
 <div class="h-front">
+<?php if (($bio = setting('bio')) !== ''): ?><p class="h-bio"><?= e($bio) ?></p><?php endif; ?>
 
 <div class="h-top">
   <?php if ($popular): ?>
@@ -81,7 +82,7 @@ $head = fn (string $title, string $href, string $more) => '<div class="h-head"><
     <?php foreach ($videos as $v): ?>
       <a class="h-vid" href="https://www.youtube.com/watch?v=<?= e($v['id']) ?>" target="_blank" rel="noopener">
         <span class="h-vid-pic"><img src="<?= e(youtube_thumb($v['id'])) ?>" alt="" loading="lazy" width="320" height="180"></span>
-        <b><?= e($v['title']) ?></b>
+        <b><?= e(video_title($v['title'])) ?></b>
       </a>
     <?php endforeach; ?>
   </div>

@@ -62,7 +62,7 @@ function apps_route(string $path): bool
         return true;
     }
     if ($lower === '/toolbox') {
-        render('toolbox', ['title' => 'Toolbox', 'description' => 'Free shop calculators you can add to your phone. They work with no signal.']);
+        render('toolbox', ['title' => 'Shop Calculators', 'description' => 'Free shop calculators you can add to your phone. They work with no signal.']);
         return true;
     }
     if ($path === '/calc') {

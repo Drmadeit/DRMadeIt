@@ -36,6 +36,15 @@ function find_published_file(string $slug): array
     return $file ?: not_found();
 }
 
+/** Other published files for the bottom of a file page, so it isn't a dead end. */
+function more_files(int $exceptId, int $limit = 6): array
+{
+    $st = db()->prepare("SELECT f.*, (SELECT image FROM file_images i WHERE i.file_id = f.id ORDER BY sort_order, id LIMIT 1) thumb
+        FROM files f WHERE status = 'published' AND id != ? ORDER BY featured DESC, sort_order, id LIMIT ?");
+    $st->execute([$exceptId, $limit]);
+    return $st->fetchAll();
+}
+
 function file_images(int $fileId): array
 {
     $st = db()->prepare('SELECT image FROM file_images WHERE file_id = ? ORDER BY sort_order, id');

@@ -1,5 +1,5 @@
 <section class="page">
-  <h1 class="page-title">Toolbox</h1>
+  <h1 class="page-title">Shop Calculators</h1>
   <p class="page-lede">Free shop calculators made for your phone. Add the ones you use to your home screen: they open like apps and work with no signal.</p>
   <div class="cards">
     <?php foreach (APPS as $slug => $a): ?>
