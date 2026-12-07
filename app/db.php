@@ -337,6 +337,9 @@ function migrate(PDO $pdo): void
                 $set->execute([$k, $v]);
             }
         },
+        26 => function (PDO $pdo): void {
+            $pdo->exec("INSERT INTO settings (key, value) VALUES ('social_instagram_count', '4.7K') ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE settings.value = ''");
+        },
     ];
     foreach ($migrations as $v => $fn) {
         if ($v > $version) {
