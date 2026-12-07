@@ -214,6 +214,20 @@ function socials(): array
     return $out;
 }
 
+/** The social counts added up, e.g. "141M+ views" ('' if none are set). */
+function socials_total(array $socials): string
+{
+    $sum = 0;
+    foreach ($socials as $s) {
+        if (preg_match('/^([\d.,]+)\s*([KMB]?)\+?$/i', trim($s['count']), $m)) {
+            $sum += (float) str_replace(',', '', $m[1]) * ['' => 1, 'K' => 1e3, 'M' => 1e6, 'B' => 1e9][strtoupper($m[2])];
+        }
+    }
+    if ($sum < 1000) return '';
+    [$div, $unit] = $sum >= 1e9 ? [1e9, 'B'] : ($sum >= 1e6 ? [1e6, 'M'] : [1e3, 'K']);
+    return floor($sum / $div) . $unit . '+ views';
+}
+
 function icon(string $name, int $size = 24): string
 {
     static $paths = [
