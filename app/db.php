@@ -347,6 +347,10 @@ function migrate(PDO $pdo): void
                 $set->execute($row);
             }
         },
+        28 => function (PDO $pdo): void {
+            // Home videos: best 6 by YouTube views (of the recent uploads) (replaces earlier pins)
+            $pdo->prepare("INSERT INTO settings (key, value) VALUES ('video_pinned', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")->execute(['[{"id": "HR7c5Hv0ffU", "title": "Check out this fancy futuristic dishwasher"}, {"id": "OWNxRMesZxg", "title": "Oh, you thought it was three drawers?!? Nah :)"}, {"id": "v3LuxrlX-1U", "title": "Run multiple tools off a tool-activated vacuum"}, {"id": "YzNYBlOlYsI", "title": "My table saw is getting old, so I had to put some glasses on"}, {"id": "nfyIIUMDS80", "title": "These Accuride Flipper pocket door slides are awesome"}, {"id": "iPe7Q3wiYUU", "title": "I bought this router bit 20 years ago"}]']);
+        },
     ];
     foreach ($migrations as $v => $fn) {
         if ($v > $version) {
