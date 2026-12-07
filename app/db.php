@@ -361,6 +361,10 @@ function migrate(PDO $pdo): void
             $set->execute(['video_pinned', '[{"id": "6td6mlClPoU", "title": "How to accurately measure between two walls"}, {"id": "XRuBvIxkbpA", "title": "How to reset AirPods Pro to factory settings"}, {"id": "HmONE1amFp4", "title": "I ruined my track saw rail"}, {"id": "v-Womdlv7Uo", "title": "$26 3/4 plywood score"}, {"id": "lRXaQkU7Ggk", "title": "Connecting stolen or found AirPods (Apple should fix this)"}, {"id": "jHTNUgpnIA4", "title": "How to remove a stuck Apple Watch band"}]']);
             $set->execute(['bio', 'Just a dude caught in the web']);
         },
+        31 => function (PDO $pdo): void {
+            // Home videos: top 6 by all-time views, minus the Apple how-tos (they don't fit the site)
+            $pdo->prepare("INSERT INTO settings (key, value) VALUES ('video_pinned', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")->execute(['[{"id": "6td6mlClPoU", "title": "How to accurately measure between two walls"}, {"id": "HmONE1amFp4", "title": "I ruined my track saw rail"}, {"id": "v-Womdlv7Uo", "title": "$26 3/4 plywood score"}, {"id": "_5uw5AP4u_M", "title": "SketchUp 2017 desktop is still free"}, {"id": "oZemTj-_asc", "title": "Swap the laser for a shadow line on a 36V Makita miter saw"}, {"id": "98XegGjSxLg", "title": "Scribing an end panel to the logs in a Tennessee cabin"}]']);
+        },
     ];
     foreach ($migrations as $v => $fn) {
         if ($v > $version) {
