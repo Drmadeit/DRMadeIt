@@ -712,3 +712,6 @@ html { background: var(--bg); }
 .socials-total { margin: -4px 0 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); }
 .h-front .socials-total { margin-top: -20px; }
 @media (min-width: 900px) { .h-front .socials-total { margin-top: -28px; } }
+/* "All files ›" / "All videos ›" as big as the side titles */
+.h-head .h-all { font: 800 26px/1 var(--display); text-transform: uppercase; color: var(--muted); }
+@media (min-width: 900px) { .h-head .h-all { font-size: 28px; } }
