@@ -330,6 +330,13 @@ function migrate(PDO $pdo): void
             $pdo->exec("UPDATE pages SET title = 'Shop Calculators' WHERE title = 'Toolbox' AND url = '/toolbox'");
             $pdo->exec("UPDATE settings SET value = 'Free CNC and 3D-print files, plus shop calculators that work with no signal.' WHERE key = 'bio' AND value = 'Cabinets, CNC and shop builds.'");
         },
+        25 => function (PDO $pdo): void {
+            // Facebook link and follower counts under the social icons (only fills empty values; edit in Admin -> Social links)
+            $set = $pdo->prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE settings.value = ''");
+            foreach (['social_facebook' => 'https://www.facebook.com/DRMadeIt', 'social_tiktok_count' => '52.8K', 'social_youtube_count' => '16.3K', 'social_facebook_count' => '20K'] as $k => $v) {
+                $set->execute([$k, $v]);
+            }
+        },
     ];
     foreach ($migrations as $v => $fn) {
         if ($v > $version) {

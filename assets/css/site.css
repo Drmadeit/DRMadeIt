@@ -707,3 +707,5 @@ html { background: var(--bg); }
 .socials a.has-count { text-decoration: none; width: 64px; height: auto; padding: 8px 0 6px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .socials a.has-count small { font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1; }
 .socials a.has-count:hover small { color: inherit; }
+.socials:has(.has-count) { align-items: flex-start; }
+.socials:has(.has-count) a:not(.has-count) { width: 64px; height: auto; padding: 8px 0 21px; border-radius: 12px; display: flex; justify-content: center; }
