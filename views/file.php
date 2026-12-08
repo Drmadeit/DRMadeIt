@@ -68,7 +68,11 @@ $embed = $file['video_url'] ? youtube_embed_url($file['video_url']) : null;
           <?php if ($vset = variant_set((string) ($file['variants'] ?? ''))): $vp = variant_pick($vset, $_POST ?: $_GET); ?>
           <div class="fit-pick" data-keys="<?= e(implode(' ', array_keys($vset['items']))) ?>">
             <?php foreach (($vset['labels'] ?? []) + ['t' => 'Plywood', 'b' => 'Profile bit', 'w' => 'Rack width'] as $g => $glabel): ?>
+              <?php if (count($vset['options'][$g]) === 1): // only one choice: no picker ?>
+              <input type="hidden" name="<?= $g ?>" value="<?= e($vset['options'][$g][0]['value']) ?>">
+              <?php else: ?>
               <label><?= e($glabel) ?> <select name="<?= $g ?>"><?php foreach ($vset['options'][$g] as $o): ?><option value="<?= e($o['value']) ?>"<?= $o['value'] === $vp[$g] ? ' selected' : '' ?>><?= e($o['label']) ?></option><?php endforeach; ?></select></label>
+              <?php endif; ?>
             <?php endforeach; ?>
             <p class="fine"><?= e($vset['note'] ?? 'Measure your sheet. The slots and notches are cut to fit it.') ?></p>
           </div>
@@ -79,6 +83,7 @@ $embed = $file['video_url'] ? youtube_embed_url($file['video_url']) : null;
             var k = function (t, b, w) { return ' t' + t.replace('/', '-') + '_b' + b.replace('/', '-') + '_w' + w + ' '; };
             function sync() {
               var t = sel('t').value, w = sel('w').value, b = sel('b');
+              if (!b.options) return; // bit is fixed
               [].forEach.call(b.options, function (o) { o.disabled = keys.indexOf(k(t, o.value, w)) < 0; });
               if (b.selectedOptions[0].disabled) { var ok = [].find.call(b.options, function (o) { return !o.disabled; }); if (ok) b.value = ok.value; }
             }

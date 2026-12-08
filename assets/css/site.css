@@ -459,7 +459,7 @@ html { overflow-x: clip; } /* nothing may ever push the page sideways */
 .fit-pick label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
 .fit-pick select { font: inherit; font-size: 15px; min-height: 44px; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; width: 100%; }
 .fit-pick .fine { grid-column: 1 / -1; margin: 0; }
-.fit-pick label:first-child { grid-column: 1 / -1; }
+.fit-pick label:first-of-type { grid-column: 1 / -1; }
 
 /* ================= Home: buttons first ================= */
 .is-front .page-bg-inner { display: none; }               /* no photo behind the home page */
