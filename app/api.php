@@ -36,6 +36,7 @@ function api_route(string $path, string $method): bool
                 "SELECT id, title, slug, type, status, viewer, variants, notes, '" . base_url() . "/files/' || slug AS url FROM files WHERE review = 'waiting' ORDER BY id")->fetchAll()],
             $path === '/api/stats' && $method === 'GET' => ['ok' => true, 'days' => ($d = max(0, min(3650, (int) ($_GET['days'] ?? 30))))] + stats_report($d),
             $path === '/api/upload' && $method === 'POST' => api_upload(),
+            $path === '/api/fetch' && $method === 'GET' => api_fetch(), // review: download a file's zip or a 3D page file, drafts included
             default => null,
         };
     } catch (RuntimeException $ex) {
@@ -44,10 +45,37 @@ function api_route(string $path, string $method): bool
     }
     if ($out === null) {
         http_response_code(404);
-        $out = ['ok' => false, 'error' => 'Use GET /api/files, GET /api/review, GET /api/stats or POST /api/upload.'];
+        $out = ['ok' => false, 'error' => 'Use GET /api/files, GET /api/review, GET /api/stats, GET /api/fetch or POST /api/upload.'];
     }
     echo json_encode($out, JSON_UNESCAPED_SLASHES);
     return true;
+}
+
+/**
+ * For the site session's final check: GET /api/fetch?slug=x streams that file's download (drafts too);
+ * GET /api/fetch?viewer=name&path=index.html streams one file of a 3D page. Key required like every /api call.
+ */
+function api_fetch(): never
+{
+    if (($slug = strtolower(trim((string) ($_GET['slug'] ?? '')))) !== '') {
+        $st = db()->prepare('SELECT file_path FROM files WHERE slug = ?');
+        $st->execute([$slug]);
+        $rel = (string) ($st->fetchColumn() ?: throw new RuntimeException('No file with that slug.'));
+        $full = realpath(DATA_DIR . '/files/' . $rel);
+        $base = realpath(DATA_DIR . '/files');
+    } else {
+        $dir = viewer_dir((string) ($_GET['viewer'] ?? '')) ?? throw new RuntimeException('No 3D page with that name.');
+        $full = realpath($dir . '/' . ltrim((string) ($_GET['path'] ?? 'index.html'), '/'));
+        $base = realpath($dir);
+    }
+    if (!$full || !$base || !str_starts_with($full, $base . DIRECTORY_SEPARATOR) || !is_file($full)) {
+        throw new RuntimeException('Not found.');
+    }
+    header('Content-Type: application/octet-stream');
+    header('Content-Length: ' . filesize($full));
+    header('Content-Disposition: attachment; filename="' . basename($full) . '"');
+    readfile($full);
+    exit;
 }
 
 function api_upload(): array
