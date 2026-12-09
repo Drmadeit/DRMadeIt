@@ -17,7 +17,7 @@ $chip = function (string $label, string $key) use ($show, $sort, $q) {
     <?php if (count($files) > 1): ?>
     <form class="sort" method="get" action="/files">
       <?php if ($show): ?><input type="hidden" name="show" value="<?= e($show) ?>"><?php endif; ?>
-      <label>Sort <select name="sort" onchange="this.form.submit()"><?php foreach ($sorts as $key => $label): ?><option value="<?= e($key) ?>"<?= $key === $sort ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?></select></label>
+      <label><span class="visually-hidden">Sort</span><select name="sort" onchange="this.form.submit()"><?php foreach ($sorts as $key => $label): ?><option value="<?= e($key) ?>"<?= $key === $sort ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?></select></label>
       <noscript><button class="chip">Go</button></noscript>
     </form>
     <?php endif; ?>

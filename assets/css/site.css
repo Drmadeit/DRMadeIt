@@ -192,11 +192,11 @@ a { color: inherit; }
 
 /* File shop */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-.files-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
-.files-bar .chips { margin-bottom: 0; }
-.files-bar .sort { margin: 0 0 0 auto; padding: 10px 0; }
-.sort label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
-.sort select { font: inherit; font-size: 15px; color: var(--ink); min-height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); }
+.files-bar { display: flex; align-items: flex-start; gap: 8px; }
+.files-bar .chips { margin-bottom: 0; flex: 1; min-width: 0; }
+.files-bar .sort { margin: 0 0 0 auto; flex: none; }
+.sort label { display: block; }
+.sort select { font: inherit; font-size: 15px; color: var(--ink); height: 40px; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
 .files-bar { margin-bottom: 10px; }
 .tile-media { position: relative; display: block; }
 .tile-media .tile-empty { display: block; }

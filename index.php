@@ -107,7 +107,7 @@ if ($path === '/') {
     }
     // Sort: Newest (pinned files first), Most downloaded, A-Z. Pins only lead on Newest, so other sorts stay honest.
     $sorts = ['' => ['Newest', 'featured DESC, CASE WHEN featured THEN sort_order END, published_at DESC, f.id DESC'],
-        'popular' => ['Most downloaded', 'got DESC, published_at DESC, f.id DESC'],
+        'popular' => ['Popular', 'got DESC, published_at DESC, f.id DESC'],
         'az' => ['A–Z', 'title COLLATE NOCASE, f.id']];
     $sort = (string) ($_GET['sort'] ?? '');
     $sort = isset($sorts[$sort]) ? $sort : '';
