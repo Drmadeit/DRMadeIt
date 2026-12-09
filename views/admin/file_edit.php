@@ -91,7 +91,7 @@ $live = $file['status'] === 'published';
         </select></label>
       <?php endif; ?>
       <label>YouTube video <input name="video_url" value="<?= e($file['video_url']) ?>" placeholder="https://youtu.be/…" autocapitalize="none" inputmode="url"></label>
-      <label class="a-check"><input type="checkbox" name="featured" value="1" <?= $file['featured'] ? 'checked' : '' ?>> Featured (shows first in the shop)</label>
+      <label class="a-check"><input type="checkbox" name="featured" value="1" <?= $file['featured'] ? 'checked' : '' ?>> Pinned (shows first on Files and the home page)</label>
       <?php if ($dataFiles): ?>
       <label>File too big to upload? Put it in <b>drmadeit-data/files</b> with Hostinger File Manager, then pick it:
         <select name="existing_file">

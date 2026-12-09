@@ -83,7 +83,7 @@ function admin_route(string $path, string $method): void
                 flash('MakerWorld update: ' . $r);
             }
         })() ?? admin_render('files', [
-            'files' => db()->query('SELECT f.*, (SELECT image FROM file_images i WHERE i.file_id = f.id ORDER BY sort_order, id LIMIT 1) thumb FROM files f ORDER BY sort_order, id')->fetchAll(),
+            'files' => db()->query('SELECT f.*, (SELECT image FROM file_images i WHERE i.file_id = f.id ORDER BY sort_order, id LIMIT 1) thumb FROM files f ORDER BY featured DESC, sort_order, id')->fetchAll(),
             'tab' => 'files', 'title' => 'Files']),
         'GET /admin/files/new' => fn () => admin_render('file_edit', [
             'file' => ['id' => 0, 'title' => '', 'slug' => file_address('', 0, null), 'type' => 'cnc', 'price_cents' => 0, 'buy_url' => '', 'makerworld_url' => '', 'viewer' => '', 'description' => '',
@@ -133,6 +133,12 @@ function admin_route(string $path, string $method): void
                 set_file_status($file, $live ? 'draft' : 'published');
                 flash('"' . $file['title'] . '" ' . ($live ? 'is a draft now.' : 'is live.'));
             }
+            redirect('/admin/files');
+        },
+        'POST /admin/files/(\d+)/pin' => function ($id) {
+            $file = find_row('files', (int) $id);
+            db()->prepare('UPDATE files SET featured = 1 - featured WHERE id = ?')->execute([$file['id']]);
+            flash('"' . $file['title'] . '" ' . ($file['featured'] ? 'is unpinned.' : 'is pinned to the top.'));
             redirect('/admin/files');
         },
         'POST /admin/files/bulk' => function () {

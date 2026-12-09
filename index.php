@@ -77,7 +77,7 @@ if ($path === '/') {
         'links' => buttons_in('home'),
         'videos' => setting('videos_on_home') === '1' ? videos_for_site(6) : [],
         'homeFiles' => setting('files_on_home') === '1' ? $q("SELECT f.*, (SELECT image FROM file_images i WHERE i.file_id = f.id ORDER BY sort_order, id LIMIT 1) thumb
-            FROM files f WHERE status = 'published' ORDER BY featured DESC, sort_order, id LIMIT 6")->fetchAll() : [],
+            FROM files f WHERE status = 'published' ORDER BY featured DESC, published_at DESC, id DESC LIMIT 6")->fetchAll() : [],
         // Most popular: the published file people actually downloaded most
         'popular' => $q("SELECT f.*, (SELECT image FROM file_images i WHERE i.file_id = f.id ORDER BY sort_order, id LIMIT 1) thumb,
             (SELECT COUNT(*) FROM downloads d WHERE d.file_id = f.id AND d.uses > 0) got
@@ -105,9 +105,16 @@ if ($path === '/') {
             $chips[$key] = $label;
         }
     }
-    render('files', ['title' => 'Files', 'show' => $show, 'chips' => $chips, 'files' => $q(
-        "SELECT f.*, (SELECT image FROM file_images i WHERE i.file_id = f.id ORDER BY sort_order, id LIMIT 1) thumb
-         FROM files f WHERE status = 'published'" . ($show ? ' AND ' . $filters[$show][1] : '') . ' ORDER BY featured DESC, sort_order, id')->fetchAll()]);
+    // Sort: Newest (pinned files first), Most downloaded, A-Z. Pins only lead on Newest, so other sorts stay honest.
+    $sorts = ['' => ['Newest', 'featured DESC, CASE WHEN featured THEN sort_order END, published_at DESC, f.id DESC'],
+        'popular' => ['Most downloaded', 'got DESC, published_at DESC, f.id DESC'],
+        'az' => ['A–Z', 'title COLLATE NOCASE, f.id']];
+    $sort = (string) ($_GET['sort'] ?? '');
+    $sort = isset($sorts[$sort]) ? $sort : '';
+    render('files', ['title' => 'Files', 'show' => $show, 'chips' => $chips, 'sort' => $sort, 'sorts' => array_map(fn ($s) => $s[0], $sorts), 'files' => $q(
+        "SELECT f.*, (SELECT image FROM file_images i WHERE i.file_id = f.id ORDER BY sort_order, id LIMIT 1) thumb,
+         (SELECT COUNT(*) FROM downloads d WHERE d.file_id = f.id AND d.uses > 0) got
+         FROM files f WHERE status = 'published'" . ($show ? ' AND ' . $filters[$show][1] : '') . ' ORDER BY ' . $sorts[$sort][1])->fetchAll()]);
 } elseif (preg_match('#^/files/([A-Za-z0-9-]+)$#', $path, $m)) {
     $file = find_published_file($m[1]);
     $images = file_images((int) $file['id']);

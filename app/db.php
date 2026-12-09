@@ -365,6 +365,16 @@ function migrate(PDO $pdo): void
             // Home videos: top 6 by all-time views, minus the Apple how-tos (they don't fit the site)
             $pdo->prepare("INSERT INTO settings (key, value) VALUES ('video_pinned', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")->execute(['[{"id": "6td6mlClPoU", "title": "How to accurately measure between two walls"}, {"id": "HmONE1amFp4", "title": "I ruined my track saw rail"}, {"id": "v-Womdlv7Uo", "title": "$26 3/4 plywood score"}, {"id": "_5uw5AP4u_M", "title": "SketchUp 2017 desktop is still free"}, {"id": "oZemTj-_asc", "title": "Swap the laser for a shadow line on a 36V Makita miter saw"}, {"id": "98XegGjSxLg", "title": "Scribing an end panel to the logs in a Tennessee cabin"}]']);
         },
+        32 => function (PDO $pdo): void {
+            // Files: the date each one first went live (sorts "Newest"). A trigger fills it whichever way a file gets published.
+            $pdo->exec('ALTER TABLE files ADD COLUMN published_at TEXT');
+            $pdo->exec("UPDATE files SET published_at = created_at WHERE status = 'published'");
+            $pdo->exec("UPDATE files SET published_at = '2026-12-08 20:00:00' WHERE slug IN ('pie-cut-lazy-susan', 'paper-towel-drawer') AND status = 'published'");
+            $pdo->exec("CREATE TRIGGER files_published_upd AFTER UPDATE OF status ON files WHEN NEW.status = 'published' AND NEW.published_at IS NULL
+                BEGIN UPDATE files SET published_at = CURRENT_TIMESTAMP WHERE id = NEW.id; END");
+            $pdo->exec("CREATE TRIGGER files_published_ins AFTER INSERT ON files WHEN NEW.status = 'published' AND NEW.published_at IS NULL
+                BEGIN UPDATE files SET published_at = CURRENT_TIMESTAMP WHERE id = NEW.id; END");
+        },
     ];
     foreach ($migrations as $v => $fn) {
         if ($v > $version) {
